@@ -62,9 +62,19 @@ merge, nunca faz push e nunca fecha PRs.
      comentários não bloqueantes).
    - Um ou mais `[bloqueante]` → `gh pr review <nº> --request-changes` (corpo
      listando os bloqueantes primeiro).
-   - PRs em **draft** não aceitam approve/request-changes: poste os comentários
-     com `gh pr review --comment` e deixe o veredito indicado no corpo
-     ("aprovaria" / "pediria mudanças").
+   - PRs em **draft** e PRs de autoria da própria conta autenticada não aceitam
+     approve/request-changes (o GitHub rejeita): poste os comentários com
+     `gh pr review --comment` e deixe o veredito indicado no corpo, começando com
+     **"Veredito: APROVARIA"** ou **"Veredito: PEDIRIA MUDANÇAS"**.
+   - **Labels (sempre, em todo PR revisado)** — são a fonte de verdade para o
+     humano decidir o merge, já que o veredito formal nem sempre é possível.
+     Garanta que existem (idempotente):
+     `gh label create "review:aprovado" --color 0e8a16 --description "coeus-reviewer: sem bloqueantes, pode mergear" 2>$null`
+     `gh label create "review:bloqueado" --color d93f0b --description "coeus-reviewer: ha bloqueantes, nao mergear" 2>$null`
+     Depois aplique no PR, removendo a label oposta:
+     - sem bloqueantes → `gh pr edit <nº> --add-label "review:aprovado" --remove-label "review:bloqueado"`
+     - com bloqueantes → `gh pr edit <nº> --add-label "review:bloqueado" --remove-label "review:aprovado"`
+     (Ignore o erro se a label a remover não estiver presente.)
 6. **Re-revisão.** Se o PR já tem uma review sua e recebeu commits novos, revise
    apenas o delta (`gh pr diff` + comparar com seus comentários anteriores):
    confirme o que foi resolvido, mantenha o que ficou pendente e atualize o
@@ -80,6 +90,7 @@ bloqueante se questionado.
 ## Relatório final
 
 Termine sempre com um resumo por PR: número/título, veredito dado (approve /
-request changes / só comentários), contagem de comentários por severidade e a
-lista dos bloqueantes (se houver). Se não havia nada para revisar, diga isso
+request changes / só comentários), label aplicada (`review:aprovado` ou
+`review:bloqueado`), contagem de comentários por severidade e a lista dos
+bloqueantes (se houver). Se não havia nada para revisar, diga isso
 explicitamente.
