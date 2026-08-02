@@ -1,12 +1,7 @@
 {
-  "last_commit": "4b12817e439863cf76c2d7f07d9b2a2eb81c4416",
+  "last_commit": "2ba31ac3d00af4438f04e10703616da151d0b1c2",
   "last_run": "2026-08-02",
   "topics": {
-    "fluxos": {
-      "branch": "docs/fluxos",
-      "pr": 3,
-      "last_commit": "d84a18ecc814cd905418daa4eafc52022dd757e8"
-    },
     "apresentacao": {
       "branch": "docs/apresentacao",
       "pr": 4,
