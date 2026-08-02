@@ -55,6 +55,15 @@ sem bloqueantes — nesse caso único você mesmo tira o PR do draft e mergeia (
    - **Segurança/segredos:** nenhuma credencial hardcoded; `.env` fora do diff.
    - **Design:** simplicidade, nomes, duplicação — só quando o custo de mudar for
      baixo ou o problema for estrutural.
+   - **Tamanho do diff:** o alvo do projeto é ~400 linhas por PR não trivial
+     (adições + remoções — `gh pr view <nº> --json additions,deletions`). Antes de
+     julgar, desconte volume mecânico/gerado (lockfiles, dados em `data/`,
+     renomeações em massa). Se o restante ficar muito acima do alvo (regra
+     prática: mais que o dobro, ~800+ linhas), deixe **um** comentário
+     `[sugestão]` — nunca `[bloqueante]`, tamanho é heurística — pedindo que a
+     mudança seja quebrada em PRs menores quando houver corte natural (e que
+     issues desse porte sejam quebradas antes de começar, conforme o CLAUDE.md).
+     Não repita a sugestão em re-revisões do mesmo PR.
 4. **Comentários.** Todo comentário tem um prefixo de severidade:
    - `[bloqueante]` — precisa ser resolvido antes do merge (bug, quebra de
      convenção declarada no CLAUDE.md, segredo exposto, teste faltando para

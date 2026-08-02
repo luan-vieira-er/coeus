@@ -70,6 +70,12 @@ coeus/
   cabeçalhos de seção de corpos de PR/issue (`## Resumo`, `## Plano de teste`; nunca `## Summary`,
   `## Test plan` herdados de template). Identificadores de código, nomes de branch, labels e
   prefixos de conventional commit (`feat:`, `fix:`, `docs:`) continuam em inglês.
+- **Tamanho de PR:** PR não trivial mira **~400 linhas** de diff (adições + remoções).
+  Issue que claramente não cabe nesse alvo é **quebrada em issues menores antes** de
+  começar a implementação, não no meio dela. O alvo é heurística, não teto rígido:
+  volume mecânico/gerado (lockfiles, dados em `data/`, renomeações em massa) não conta
+  na prática. PRs muito acima do alvo recebem `[sugestão]` do coeus-reviewer pedindo
+  quebra — sugestão, nunca bloqueio.
 
 ## Documentação — responsabilidade do agente `coeus-tech-writer`
 
