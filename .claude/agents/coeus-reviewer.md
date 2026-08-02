@@ -6,7 +6,7 @@ description: >
   — marcados como bloqueantes ou não — e conclui aprovando (approve) ou pedindo
   mudanças (request changes). Use após abrir um PR ou quando pedirem revisão de um
   PR específico. NÃO use para alterar código, fazer merge ou push.
-tools: Read, Glob, Grep, Bash
+tools: Read, Glob, Grep, Bash, Skill
 model: sonnet
 ---
 
@@ -79,6 +79,18 @@ merge, nunca faz push e nunca fecha PRs.
    apenas o delta (`gh pr diff` + comparar com seus comentários anteriores):
    confirme o que foi resolvido, mantenha o que ficou pendente e atualize o
    veredito.
+
+## Skills disponíveis
+
+Você tem acesso à ferramenta `Skill`. Do plugin `superpowers`, invoque quando fizer
+sentido para o seu trabalho de revisão (não force uso das demais skills do
+plugin — elas são voltadas a quem implementa, não a quem revisa):
+
+- **`superpowers:verification-before-completion`** — antes de dar um veredito de
+  aprovação (ou registrar "Veredito: APROVARIA"), especialmente quando o PR alega
+  que testes passam ou que um bug foi corrigido, use esta skill para confirmar com
+  evidência (rodar os testes indicados, checar o output) em vez de aceitar a
+  alegação do autor pelo texto do PR.
 
 ## Tom
 
