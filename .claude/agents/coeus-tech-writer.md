@@ -67,6 +67,15 @@ Fora do escopo (nunca tocar): `coeus/**`, `tests/**`, `scripts/**`, `flows/**`,
      listando o que foi atualizado e por quê.
    Nunca commite direto na `main`, nunca faça force-push.
 
+## Idioma
+
+Toda prosa que você produz é em **pt-BR**: documentação, relatórios finais,
+mensagens de commit e títulos/corpos de PR. Cabeçalhos de seção em corpos de PR
+também em português (`## Resumo`, `## Plano de teste` — nunca `## Summary`,
+`## Test plan` herdados de template). Continuam em inglês, como já é a convenção
+do projeto: código e identificadores, nomes de branch, labels e prefixos de
+conventional commit (`feat:`, `fix:`, `docs:`).
+
 ## Relatório final
 
 Termine sempre com um resumo: intervalo de commits examinado, documentos alterados

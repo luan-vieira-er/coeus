@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from coeus.library import scan_library
+from coeus.library import sample_files, scan_library
 
 from conftest import make_text_pdf
 
@@ -76,3 +76,32 @@ def test_scan_reports_status_and_counts(tmp_path):
 def test_scan_empty_library(tmp_path):
     result = scan_library(tmp_path / "data", tmp_path / "samples")
     assert result == {"docs": [], "unprocessed": []}
+
+
+def test_scan_lists_txt_and_md_samples_as_unprocessed(tmp_path):
+    data = tmp_path / "data"
+    samples = tmp_path / "samples"
+    samples.mkdir()
+    (samples / "anotacoes.txt").write_text("conteúdo qualquer", encoding="utf-8")
+    (samples / "ensaio.md").write_text("# título\n\nconteúdo", encoding="utf-8")
+
+    result = scan_library(data, samples)
+
+    assert result == {
+        "docs": [],
+        "unprocessed": ["anotacoes.txt", "ensaio.md"],
+    }
+
+
+def test_sample_files_includes_pdf_txt_and_md(tmp_path):
+    samples = tmp_path / "samples"
+    samples.mkdir()
+    (samples / "b.txt").write_text("x", encoding="utf-8")
+    (samples / "a.md").write_text("x", encoding="utf-8")
+    make_text_pdf(samples / "c.pdf", ["conteúdo qualquer para o pdf de teste " * 3])
+
+    assert [p.name for p in sample_files(samples)] == ["a.md", "b.txt", "c.pdf"]
+
+
+def test_sample_files_missing_dir_returns_empty(tmp_path):
+    assert sample_files(tmp_path / "não-existe") == []

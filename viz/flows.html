@@ -579,7 +579,7 @@ function renderParams() {
         ? SAMPLES.map((name) => `
             <label class="check"><input type="checkbox" value="${name}"
               ${(value || []).includes(name) ? "checked" : ""}/> ${name}</label>`).join("")
-        : `<p class="hint">Nenhum PDF em samples/.</p>`);
+        : `<p class="hint">Nenhum documento em samples/.</p>`);
       wrap.querySelectorAll("input").forEach((input) => {
         input.addEventListener("change", () => {
           node.params[param.name] = [...wrap.querySelectorAll("input:checked")]

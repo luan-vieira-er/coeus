@@ -79,14 +79,10 @@ class CoeusHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         if path == "/api/nodes":
-            from .library import SAMPLES_DIR
+            from .library import sample_files
             from .nodes import NODES
 
-            samples = (
-                sorted(p.name for p in SAMPLES_DIR.glob("*.pdf"))
-                if SAMPLES_DIR.exists()
-                else []
-            )
+            samples = [p.name for p in sample_files()]
             data_files = (
                 sorted(p.name for p in DATA_DIR.glob("*.md")) if DATA_DIR.exists() else []
             )
@@ -196,8 +192,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="coeus", description="Extrator de premissas de PDFs")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_extract = sub.add_parser("extract", help="Processa um PDF e extrai premissas")
-    p_extract.add_argument("pdf", type=Path)
+    p_extract = sub.add_parser(
+        "extract", help="Processa um documento (PDF, .txt ou .md) e extrai premissas"
+    )
+    p_extract.add_argument("documento", type=Path, help="PDF, .txt ou .md")
     p_extract.add_argument("--slug", help="Identificador do documento (padrão: nome do arquivo)")
 
     sub.add_parser("graph", help="Consolida data/*/premises.json em data/graph.json")
@@ -243,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
         def on_page(number: int, total: int, extraction) -> None:
             print(f"  página {number}/{total}: {len(extraction.premises)} premissa(s)")
 
-        result = process_document(args.pdf, slug=args.slug, on_page=on_page)
+        result = process_document(args.documento, slug=args.slug, on_page=on_page)
         print(f"OK: {result['premises']} premissas em data/{result['doc']}/premises.json")
         return 0
 
