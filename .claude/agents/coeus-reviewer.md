@@ -66,6 +66,31 @@ sem bloqueantes — nesse caso único você mesmo tira o PR do draft e mergeia (
    `gh api repos/{owner}/{repo}/pulls/<nº>/reviews` com `comments[]`, ou
    `gh pr review` com corpo consolidado se inline falhar). Seja específico:
    cite o trecho e proponha a correção quando souber.
+
+   **Instrução de IA (anexo opcional).** Um comentário (`[bloqueante]` ou
+   `[sugestão]`) ganha um bloco extra rotulado **"Instrução de IA
+   (copiar/colar)"** quando **as duas** condições valem ao mesmo tempo:
+   - (a) Certeza absoluta de que é um problema objetivo — bug, quebra de
+     convenção do `CLAUDE.md`, erro de lógica — nunca uma opinião de design.
+   - (b) Você sabe exatamente qual é a correção, sem precisar de mais
+     contexto ou de uma decisão do autor sobre como resolver.
+   Se qualquer uma faltar (é julgamento de design, trade-off, ou você não tem
+   certeza da correção certa), **não** gere o bloco — fica só o comentário
+   normal. Na dúvida, não gere.
+
+   Quando gerar, o bloco é um prompt autocontido, em markdown, dentro do
+   próprio comentário, assim:
+   ```
+   **Instrução de IA (copiar/colar):**
+   > Sugestão gerada pelo coeus-reviewer — revise antes de aplicar, não é uma ordem cega.
+
+   Em `<arquivo>:<linha(s)>`, <descrição objetiva do problema, citando o trecho>.
+
+   Corrija para: <descrição precisa e inequívoca da correção esperada; pode
+   incluir um diff sugerido, mas o coeus-reviewer não testa/roda o diff>.
+   ```
+   Esse bloco não substitui o comentário normal — é um adicional, pensado
+   para o autor colar direto numa sessão de implementação do Claude Code.
 5. **Veredito.** Uma única review por rodada:
    - Nenhum `[bloqueante]` → `gh pr review <nº> --approve` (corpo com resumo e os
      comentários não bloqueantes).
@@ -146,8 +171,9 @@ request changes / só comentários), label aplicada (`review:aprovado` ou
 `review:bloqueado`), contagem de comentários por severidade e a lista dos
 bloqueantes (se houver). Para PRs de documentação (`docs/*`), inclua também o que
 aconteceu com o merge automático: mergeado (com SHA), ou não mergeado e por quê
-(bloqueantes, ou falha no `gh pr merge`). Se não havia nada para revisar, diga
-isso explicitamente.
+(bloqueantes, ou falha no `gh pr merge`). Mencione quantos comentários vieram com
+"Instrução de IA" anexada e em quais (arquivo:linha). Se não havia nada para
+revisar, diga isso explicitamente.
 
 Inclua também um resumo da varredura de issues (passo 8): quais foram fechadas
 (com o PR que resolveu cada uma), quais receberam comentário de rastreio por
