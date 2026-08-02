@@ -1,16 +1,16 @@
 {
-  "last_commit": "9fcb2ac7cbba7e81ce1da1dab9b369925aea0d95",
+  "last_commit": "7e2b6b34f14cbfbc3e6aa32e504a7b0fa2f4519a",
   "last_run": "2026-08-02",
   "topics": {
     "entrada-texto": {
       "branch": "docs/entrada-texto",
       "pr": 31,
-      "last_commit": "a33845394095771b4c43e52607c0d21112e53ae6"
+      "last_commit": "676bec421f5a68570ffb04e577b3fbf0c1a6ff9c"
     },
     "reviewer": {
       "branch": "docs/reviewer",
       "pr": 32,
-      "last_commit": "8b5a50aa9b93e708583d5f78b86d7b35384c1840"
+      "last_commit": "6bd3a36e2e3cbb0f0c6f2ac5c88b91b13a5d7c47"
     }
   }
 }
