@@ -1,11 +1,14 @@
 ---
 name: Tarefa
 about: Issue executável e autocontida — serve de prompt completo para quem implementa (humano ou agente)
-title: "Verbo no imperativo + objeto (ex.: Adicionar suporte a .txt no pdf_reader)"
+title: ""
 labels: ""
 ---
 
 <!--
+TÍTULO: verbo no imperativo + objeto
+(ex.: "Adicionar suporte a .txt no pdf_reader").
+
 REGRAS DE HIGIENE (convenção do projeto — leia antes de abrir a issue):
 
 1. Teste junto: os cenários de teste fazem parte DESTA issue. Nunca abra uma
