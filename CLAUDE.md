@@ -73,3 +73,17 @@ plano em `docs/PLAN_TECHNICAL_WRITER.md`).
   implementa.
 - Para disparar manualmente: peça "rode o coeus-tech-writer" ou invoque o subagente ao
   final de uma entrega (Agent tool, `subagent_type: coeus-tech-writer`).
+
+## Revisão de PRs — responsabilidade do agente `coeus-reviewer`
+
+Pull requests são revisados pelo agente dedicado **`coeus-reviewer`** (definição em
+`.claude/agents/coeus-reviewer.md`), que lê o diff, comenta por severidade
+(`[bloqueante]`/`[sugestão]`/`[nit]`/`[pergunta]`) e conclui com aprovação ou pedido de
+mudanças. Ele nunca altera código, nunca mergeia e nunca faz push.
+
+- **Veredito por label** (fonte de verdade para o humano decidir o merge, já que PRs em
+  draft ou de autoria própria não aceitam approve/request-changes do GitHub):
+  `review:aprovado` (sem bloqueantes) ou `review:bloqueado` (há bloqueantes).
+- O **merge continua sendo etapa humana** — o agente só prepara e sinaliza.
+- Ambos os agentes (`coeus-tech-writer` e `coeus-reviewer`) têm agendamento automático
+  planejado — ver Fase 10 em `docs/PLAN.md`.
