@@ -299,3 +299,22 @@ def test_extract_reprocessa_quando_pedido(tmp_path: Path, monkeypatch):
 
     assert processed == ["obra"]
     assert not old_page.exists()  # diretório antigo foi apagado antes de refazer
+
+
+def test_extract_processa_txt_e_md_junto_com_pdf(tmp_path: Path, monkeypatch):
+    from conftest import make_text_pdf
+
+    samples = tmp_path / "samples"
+    samples.mkdir()
+    make_text_pdf(samples / "obra.pdf", ["conteúdo de teste " * 30])
+    (samples / "anotacoes.txt").write_text("conteúdo qualquer", encoding="utf-8")
+    (samples / "ensaio.md").write_text("# título\n\nconteúdo", encoding="utf-8")
+    data_dir = tmp_path / "data"
+
+    processed: list[str] = []
+    monkeypatch.setattr("coeus.pipeline.process_document", _fake_process(processed))
+    ctx = RunContext(data_dir=data_dir, samples_dir=samples)
+    result = NODES["extract"].run({"pdfs": [], "reprocess": False}, {}, ctx)
+
+    assert processed == ["anotacoes", "ensaio", "obra"]
+    assert {d["doc"] for d in result["docs"]} == {"anotacoes", "ensaio", "obra"}
