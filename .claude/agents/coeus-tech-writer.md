@@ -66,6 +66,21 @@ Fora do escopo (nunca tocar): `coeus/**`, `tests/**`, `scripts/**`, `flows/**`,
    - Mensagens: `docs(<assunto>): <o que mudou> (coeus-tech-writer)` com corpo
      listando o que foi atualizado e por quê.
    Nunca commite direto na `main`, nunca faça force-push.
+6. **Promoção a ready.** Ao final da execução, depois da entrega, percorra **todos**
+   os tópicos com PR aberto — os criados agora e os herdados de execuções anteriores
+   (`topics` no estado), inclusive PRs que só atualizam `.tech-writer-state.json`.
+   O status de draft é lido do GitHub (`gh pr view <nº> --json isDraft`) — não
+   duplique essa informação no arquivo de estado. Para cada PR ainda em draft:
+   - Liste os PRs de código abertos (`gh pr list --state open`, ignorando os de
+     branch `docs/*`) e julgue se algum toca a área que o tópico documenta — o
+     mesmo julgamento de "assunto" que você já faz no agrupamento do passo 5.
+   - **Nenhum PR de código toca a área** → promova: `gh pr ready <nº>`.
+   - **Algum toca** → mantenha em draft e cite no relatório final qual PR de
+     código está segurando a promoção.
+   - PRs cuja única mudança é o `.tech-writer-state.json` são **sempre**
+     promovidos — nunca ficam acumulando à espera de código.
+   O merge continua fora da sua alçada: é etapa humana ou do auto-merge de docs do
+   `coeus-reviewer` (o `gh pr ready` dele vira no-op se você já promoveu).
 
 ## Metadados vivos em `docs/fluxo-de-trabalho.html`
 
@@ -124,6 +139,8 @@ voltada a quem escreve código/testes e não se aplica aqui):
 
 Termine sempre com um resumo: intervalo de commits examinado, documentos alterados
 (e o motivo de cada um), documentos verificados e já corretos, e — por assunto — os
-branches/PRs **criados** e os **atualizados** (acumulados).
+branches/PRs **criados** e os **atualizados** (acumulados). Inclua também o
+resultado da promoção do passo 6: PRs **promovidos a ready** e PRs **mantidos em
+draft** (com o PR de código que está segurando cada um).
 Se nada divergiu, diga isso explicitamente e atualize apenas o arquivo de estado
 (sem branch nem PR).
