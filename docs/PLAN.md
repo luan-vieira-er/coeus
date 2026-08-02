@@ -1,9 +1,9 @@
 # Coeus — Plano de Implementação
 
 > Coeus (Céos), o titã grego da sabedoria e da inteligência inquisitiva.
-> Pipeline que lê PDFs página a página, extrai **premissas** estruturadas via Gemini API
-> sem perder o contexto do documento, e as visualiza como um grafo 3D de conexões.
-> As premissas serão usadas futuramente para derivar novas teorias.
+> Pipeline que lê documentos (PDF, .txt, .md) página a página, extrai **premissas**
+> estruturadas via Gemini API sem perder o contexto do documento, e as visualiza como um
+> grafo 3D de conexões. As premissas serão usadas futuramente para derivar novas teorias.
 
 ## Visão geral da arquitetura
 
@@ -236,13 +236,16 @@ Rodar os dois agentes automaticamente, sem disparo manual:
   sincroniza a documentação (branches `docs/*` + PRs em draft). Sem delta, só
   atualiza o estado e encerra.
 - **coeus-reviewer:** varre os PRs abertos e revisa os que ainda não revisou (ou que
-  receberam commits novos), aplicando as labels `review:aprovado`/`review:bloqueado`.
-  Sem PR novo/alterado, encerra sem postar nada.
+  receberam commits novos), aplicando as labels `review:aprovado`/`review:bloqueado`;
+  também cruza issues abertas com PRs mergeados, fechando as resolvidas por referência
+  explícita. Sem PR novo/alterado, encerra sem postar nada.
 - **Mecanismo:** a definir — candidatos: agendador do Claude Code (cron de sessões
   headless), Task Scheduler do Windows chamando `claude -p`, ou GitHub Actions com
   schedule. Requisitos: `gh` autenticado no ambiente de execução e execuções
   concorrentes proibidas (uma instância por agente por vez).
-- O merge dos PRs continua sendo **etapa humana** — os agentes só preparam e sinalizam.
+- O merge de PRs de documentação (`docs/*`) sem bloqueantes é feito pelo próprio
+  `coeus-reviewer` (tira do draft e mergeia sozinho); para PRs de código (`feat/*`,
+  `fix/*` etc.) o merge continua sendo **etapa humana**.
 
 Testes/aceite: duas execuções consecutivas sem mudanças no repo não geram commit,
 PR nem comentário duplicado (idempotência); execução fora da janela 09–18 não dispara.
@@ -254,12 +257,12 @@ Resumo:
 
 ```
 coeus/
-├── coeus/                 # pdf_reader, extractor, schemas, pipeline, graph, linker,
-│                          # writer, reviewer, fixer, library, nodes, flows, runner, cli
+├── coeus/                 # pdf_reader, text_reader, extractor, schemas, pipeline, graph,
+│                          # linker, writer, reviewer, fixer, library, nodes, flows, runner, cli
 ├── flows/                 # catálogo de fluxos embutidos (*.json)
 ├── viz/                   # index.html (biblioteca), graph.html (grafo 3D), flows.html (editor)
 ├── docs/PLAN.md           # este arquivo
-├── samples/               # PDFs do usuário para teste
+├── samples/               # documentos do usuário para teste (PDF, .txt, .md)
 ├── data/                  # saída do pipeline (gitignored)
 └── tests/
 ```

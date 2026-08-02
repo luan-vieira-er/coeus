@@ -1,9 +1,9 @@
 # Coeus — Extrator de Premissas de PDFs
 
-**Coeus** (Céos, o titã grego da sabedoria) — pipeline que lê PDFs página a página, extrai
-**premissas** estruturadas via LLM (sem perder o contexto acumulado do documento)
-e as visualiza como um grafo 3D de conexões. As premissas serão usadas futuramente para
-derivar novas teorias.
+**Coeus** (Céos, o titã grego da sabedoria) — pipeline que lê documentos (PDF, .txt, .md)
+página a página, extrai **premissas** estruturadas via LLM (sem perder o contexto
+acumulado do documento) e as visualiza como um grafo 3D de conexões. As premissas serão
+usadas futuramente para derivar novas teorias.
 
 Plano detalhado com fases e testes: `docs/PLAN.md`.
 
@@ -15,6 +15,10 @@ Plano detalhado com fases e testes: `docs/PLAN.md`.
   ou volta ao Claude — é uma linha de config se a qualidade pedir).
   Structured outputs via `response_schema` (SDK `google-genai`) + Pydantic.
 - **PDFs:** mistos — o pipeline detecta por página se há texto nativo (extração direta via PyMuPDF) ou se é escaneada (envia a página renderizada como imagem para a visão do modelo).
+- **Textos (.txt/.md):** aceitos como documentos de entrada além de PDF — o leitor fatia o
+  conteúdo em blocos de ~3k caracteres (por parágrafo), cada bloco virando uma "página"
+  `kind: text` no mesmo formato usado pelo leitor de PDF; pipeline, contexto acumulado e
+  storage não mudam.
 - **Stack:** Python 3.11+ (PyMuPDF, google-genai, pydantic, pytest).
 - **Storage:** JSON simples — um diretório por documento em `data/`, mais um `data/graph.json` global consolidado.
 - **Contexto:** contexto acumulado (running context) passado a cada página + **caching implícito**
@@ -35,6 +39,7 @@ coeus/
 │   ├── __main__.py        # entrypoint de `python -m coeus`
 │   ├── config.py          # PROJECT_ROOT, DATA_DIR, MODEL, load_env()
 │   ├── pdf_reader.py      # abre PDF, classifica página (texto|imagem), extrai conteúdo
+│   ├── text_reader.py     # fatia .txt/.md em blocos (~3k chars) como páginas kind=text
 │   ├── extractor.py       # chamada Gemini: página + contexto acumulado -> premissas
 │   ├── schemas.py         # modelos Pydantic (Premise, PageResult, DocumentContext)
 │   ├── pipeline.py        # orquestra: lê -> extrai -> acumula contexto -> salva
@@ -43,7 +48,7 @@ coeus/
 │   ├── writer.py          # artigo de síntese a partir das pontes (data/article.md)
 │   ├── reviewer.py        # parecer crítico do artigo (data/review.md)
 │   ├── fixer.py           # reescreve o artigo incorporando o parecer
-│   ├── library.py         # inventário da biblioteca (status dos docs, PDFs pendentes)
+│   ├── library.py         # inventário da biblioteca (status dos docs, documentos pendentes)
 │   ├── nodes.py           # etapas como nós: portas de entrada/saída tipadas + params
 │   ├── flows.py           # schema/validação de fluxos (DAG) + catálogo
 │   ├── runner.py          # executa um fluxo nó a nó (estado em data/runs/)
@@ -75,6 +80,12 @@ coeus/
   primeiro commit** — e atualiza de novo se o main andar durante o trabalho. O `coeus-reviewer`
   verifica isso em todo PR: branch atrás do main recebe `[bloqueante]` pedindo atualização
   antes de qualquer outra revisão.
+- **Tamanho de PR:** PR não trivial mira **~400 linhas** de diff (adições + remoções).
+  Issue que claramente não cabe nesse alvo é **quebrada em issues menores antes** de
+  começar a implementação, não no meio dela. O alvo é heurística, não teto rígido:
+  volume mecânico/gerado (lockfiles, dados em `data/`, renomeações em massa) não conta
+  na prática. PRs muito acima do alvo recebem `[sugestão]` do coeus-reviewer pedindo
+  quebra — sugestão, nunca bloqueio.
 
 ## Documentação — responsabilidade do agente `coeus-tech-writer`
 
@@ -96,11 +107,24 @@ plano em `docs/PLAN_TECHNICAL_WRITER.md`).
 Pull requests são revisados pelo agente dedicado **`coeus-reviewer`** (definição em
 `.claude/agents/coeus-reviewer.md`), que lê o diff, comenta por severidade
 (`[bloqueante]`/`[sugestão]`/`[nit]`/`[pergunta]`) e conclui com aprovação ou pedido de
-mudanças. Ele nunca altera código, nunca mergeia e nunca faz push.
+mudanças. Ele nunca altera código e nunca faz push.
 
-- **Veredito por label** (fonte de verdade para o humano decidir o merge, já que PRs em
-  draft ou de autoria própria não aceitam approve/request-changes do GitHub):
-  `review:aprovado` (sem bloqueantes) ou `review:bloqueado` (há bloqueantes).
-- O **merge continua sendo etapa humana** — o agente só prepara e sinaliza.
+- **Veredito por label** (fonte de verdade para o humano decidir o merge quando o merge
+  automático abaixo não se aplica, já que PRs em draft ou de autoria própria não aceitam
+  approve/request-changes do GitHub): `review:aprovado` (sem bloqueantes) ou
+  `review:bloqueado` (há bloqueantes).
+- **Merge automático, só para PRs de documentação:** PRs de branch `docs/*` (padrão
+  exclusivo do `coeus-tech-writer`) sem `[bloqueante]` são tirados do draft e mergeados
+  (squash + delete branch) pelo próprio `coeus-reviewer`. Para qualquer outra branch
+  (`feat/*`, `fix/*` etc.) **o merge continua sendo etapa humana** — o agente só prepara
+  e sinaliza.
+- Também cruza issues abertas com PRs mergeados: fecha automaticamente as que têm
+  referência explícita (`closes`/`fixes`/`resolves`) e de fato resolvidas pelo diff;
+  correspondência só temática nunca fecha sozinha — vira comentário pedindo confirmação
+  humana.
+- Comentários `[bloqueante]`/`[sugestão]` sobre um problema objetivo (bug, quebra de
+  convenção do `CLAUDE.md`) com correção conhecida e sem depender de decisão do autor
+  podem vir com um bloco extra "Instrução de IA (copiar/colar)" — prompt pronto para
+  colar numa sessão de implementação do Claude Code.
 - Ambos os agentes (`coeus-tech-writer` e `coeus-reviewer`) têm agendamento automático
   planejado — ver Fase 10 em `docs/PLAN.md`.
