@@ -204,6 +204,15 @@
   }
   .copy-btn:hover{ color: var(--ink); border-color: var(--ink-faint); }
   .copy-btn.copied{ color: var(--accent-text); border-color: var(--accent); }
+  .last-merge{
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 1.2rem 1.4rem; margin-bottom: 1.4rem;
+  }
+  .last-merge > .label{ margin: 0 0 .8rem; }
+  .merge-meta{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin:0; }
+  @media (max-width: 720px){ .merge-meta{ grid-template-columns: 1fr; } }
+  .merge-meta dt{ color: var(--ink-faint); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; margin-bottom: .3rem; }
+  .merge-meta dd{ margin: 0; color: var(--ink-dim); font-size: .87rem; }
   .trail-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; align-items:start; }
   @media (max-width: 720px){ .trail-grid{ grid-template-columns: 1fr; } }
   .trail-grid ul{ font-size:.88rem; color:var(--ink-dim); padding-left:1.1rem; margin:0; }
@@ -238,7 +247,7 @@
   </nav>
 
   <header class="hero">
-    <p class="eyebrow">Coeus · documentação viva</p>
+    <p class="eyebrow">Coeus · documentação viva <span class="tag" id="last-sync">sincronizado em 2026-08-02</span></p>
     <h1 class="title">Fluxo de trabalho do repositório</h1>
     <p class="lede">
       Como sessões de implementação, dois agentes automatizados e uma decisão humana
@@ -394,6 +403,15 @@
         Tudo o que os agentes fazem fica registrado em arquivos comuns do repositório —
         nenhum estado escondido.
       </p>
+      <div class="last-merge">
+        <p class="label">Último merge no repositório:</p>
+        <dl class="merge-meta">
+          <div><dt>PR</dt><dd>#10 — docs: documentação viva do fluxo de trabalho (HTML)</dd></div>
+          <div><dt>Quando</dt><dd>2026-08-02 15:58 UTC</dd></div>
+          <div><dt>Por / fluxo</dt><dd>luan-vieira-er (merge manual)</dd></div>
+        </dl>
+      </div>
+
       <div class="trail-grid">
         <div>
           <p class="label"><code>docs/.tech-writer-state.json</code> guarda o ponto onde o tech-writer parou:</p>

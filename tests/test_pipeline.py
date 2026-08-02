@@ -7,7 +7,7 @@ import json
 import pytest
 
 from coeus import pipeline
-from coeus.pipeline import _collapse_history, process_document, slugify
+from coeus.pipeline import _collapse_history, process_document, read_document, slugify
 
 from conftest import FakeClient, make_text_pdf
 
@@ -113,3 +113,45 @@ def test_collapse_history_replaces_old_turns_with_summary(monkeypatch):
 def test_collapse_is_noop_below_threshold():
     history = [{"role": "user", "parts": [{"text": "curto"}]}]
     assert _collapse_history(history, "ctx") is history
+
+
+def test_read_document_rejects_unsupported_suffix(tmp_path):
+    path = tmp_path / "arquivo.docx"
+    path.write_text("conteúdo", encoding="utf-8")
+    with pytest.raises(ValueError, match=r"\.docx"):
+        read_document(path)
+
+
+def test_full_pipeline_with_txt_document(tmp_path, fake_client):
+    # cada parágrafo sozinho fica abaixo de CHUNK_SIZE, mas qualquer dupla combinada
+    # excede — garante exatamente 3 blocos/"páginas", um por parágrafo.
+    paragraphs = [
+        "Página um. A liberdade individual é o fundamento da ordem política legítima. " * 21,
+        "Página dois. O contrato social deriva seu poder do consentimento dos governados. " * 21,
+        "Página três. Logo, um governo sem consentimento carece de legitimidade. " * 21,
+    ]
+    txt = tmp_path / "Notas Soltas.txt"
+    txt.write_text("\n\n".join(paragraphs), encoding="utf-8")
+
+    result = process_document(txt, client=fake_client, data_dir=tmp_path / "data")
+
+    assert result == {"doc": "notas-soltas", "premises": 3}
+
+    root = tmp_path / "data" / "notas-soltas"
+    assert sorted(p.name for p in (root / "pages").glob("*.json")) == [
+        "p0001.json",
+        "p0002.json",
+        "p0003.json",
+    ]
+
+    meta = json.loads((root / "meta.json").read_text(encoding="utf-8"))
+    assert meta["source"] == "Notas Soltas.txt"
+    assert meta["total_pages"] == 3
+    assert meta["text_pages"] == 3 and meta["image_pages"] == 0
+
+    premises = json.loads((root / "premises.json").read_text(encoding="utf-8"))["premises"]
+    assert [p["id"] for p in premises] == [
+        "notas-soltas-p1-1",
+        "notas-soltas-p2-1",
+        "notas-soltas-p3-1",
+    ]

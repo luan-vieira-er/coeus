@@ -66,23 +66,24 @@ class NodeSpec:
 
 
 def _run_extract(params: dict, inputs: dict, ctx: RunContext) -> dict[str, Any]:
+    from .library import sample_files
     from .pipeline import process_document, slugify
 
     names = params.get("pdfs") or []
     if names:
-        pdfs = [ctx.samples_dir / name for name in names]
-        missing = [p.name for p in pdfs if not p.exists()]
+        docs_to_process = [ctx.samples_dir / name for name in names]
+        missing = [p.name for p in docs_to_process if not p.exists()]
         if missing:
-            raise FileNotFoundError(f"PDF(s) não encontrado(s) em samples/: {missing}")
+            raise FileNotFoundError(f"documento(s) não encontrado(s) em samples/: {missing}")
     else:
-        pdfs = sorted(ctx.samples_dir.glob("*.pdf"))
-    if not pdfs:
-        raise FileNotFoundError("nenhum PDF para processar em samples/")
+        docs_to_process = sample_files(ctx.samples_dir)
+    if not docs_to_process:
+        raise FileNotFoundError("nenhum documento para processar em samples/")
 
     reprocess = bool(params.get("reprocess", False))
     docs: list[dict[str, Any]] = []
-    for pdf in pdfs:
-        slug = slugify(pdf.stem)
+    for doc_path in docs_to_process:
+        slug = slugify(doc_path.stem)
         premises_file = ctx.data_dir / slug / "premises.json"
         if premises_file.exists() and not reprocess:
             ctx.log(f"{slug}: já processado — pulado (reprocess=false)")
@@ -90,7 +91,7 @@ def _run_extract(params: dict, inputs: dict, ctx: RunContext) -> dict[str, Any]:
             continue
         if reprocess and (ctx.data_dir / slug).exists():
             shutil.rmtree(ctx.data_dir / slug)
-        result = process_document(pdf, slug=slug, client=ctx.client, data_dir=ctx.data_dir)
+        result = process_document(doc_path, slug=slug, client=ctx.client, data_dir=ctx.data_dir)
         ctx.log(f"{slug}: {result['premises']} premissa(s)")
         docs.append({"doc": slug, "premises_path": str(premises_file)})
     return {"docs": docs}
@@ -179,10 +180,12 @@ NODES: dict[str, NodeSpec] = {
         NodeSpec(
             type="extract",
             label="Extração",
-            description="Processa PDFs de samples/ e extrai premissas (pula os já "
-            "processados, a menos que reprocess esteja ligado).",
+            description="Processa documentos (PDF, .txt, .md) de samples/ e extrai "
+            "premissas (pula os já processados, a menos que reprocess esteja ligado).",
             params=(
-                Param("pdfs", "pdf_list", "PDFs (vazio = todos de samples/)", default=[]),
+                Param(
+                    "pdfs", "pdf_list", "Documentos (vazio = todos de samples/)", default=[]
+                ),
                 Param("reprocess", "bool", "Reprocessar já processados", default=False),
             ),
             outputs=(Port("docs", "docs", "documentos"),),

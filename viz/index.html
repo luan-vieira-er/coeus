@@ -89,7 +89,7 @@
 
       const pendingEl = document.getElementById("pending");
       pendingEl.innerHTML = data.unprocessed.length
-        ? `<h3>PDFs em samples/ ainda não processados</h3><ul>` +
+        ? `<h3>Documentos em samples/ ainda não processados</h3><ul>` +
           data.unprocessed.map(name =>
             `<li>${name} — <code>python -m coeus extract samples\\${name}</code></li>`).join("") +
           `</ul>`
