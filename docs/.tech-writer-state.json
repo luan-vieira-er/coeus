@@ -14,7 +14,7 @@
     },
     "skills-recomendadas": {
       "branch": "docs/skills-recomendadas",
-      "pr": null,
+      "pr": 42,
       "last_commit": "fa0a3758feabac6b02aef3efa0abba411ff9eb19"
     }
   }
