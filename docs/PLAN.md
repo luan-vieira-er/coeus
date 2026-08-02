@@ -85,8 +85,10 @@ Cada fase só começa com os testes da anterior verdes.
   (reprocessar não duplica), contagens batem com os arquivos de origem.
 
 ### Fase 5 — Visualização 3D
-- `viz/index.html` com 3d-force-graph: nós coloridos por documento, tamanho por nº de conexões,
+- `viz/graph.html` com 3d-force-graph: nós coloridos por documento, tamanho por nº de conexões,
   hover mostra o texto, clique foca e destaca vizinhos. `python -m coeus serve` para servir local.
+  (`viz/index.html` é a biblioteca — inventário dos documentos processados, com link para o
+  grafo e para o editor de fluxos.)
 - **Teste:** carrega `graph.json` de fixture no navegador e confere que
   `Graph.graphData().nodes.length` bate com o JSON + validação visual do usuário.
 
@@ -114,6 +116,11 @@ Cada fase só começa com os testes da anterior verdes.
   - O ciclo `review -> fix` pode ser repetido até o veredito ficar bom.
 
 ### Fase 9 — Flows: etapas como nós (entradas/saídas), editor no HTML e catálogo
+
+**Feito (2026-08-02):** `coeus/nodes.py`, `coeus/flows.py`, `coeus/runner.py`, catálogo em
+`flows/*.json`, comando `python -m coeus flow` e os endpoints `/api/nodes`, `/api/flows`,
+`/api/flows/run`, `/api/runs/<id>` em `cli.py`, e o editor `viz/flows.html` — detalhamento
+nas subseções abaixo. (Ordem de execução completa desta reorganização: `docs/PLAN_REORGANIZE.md`.)
 
 Cada etapa do projeto vira um **nó** com **entradas e saídas tipadas**, que pode ser
 ligado a outros nós formando um **fluxo** (DAG). Os fluxos são montados/customizados
@@ -242,19 +249,17 @@ PR nem comentário duplicado (idempotência); execução fora da janela 09–18 
 
 ## Estrutura de pastas
 
+Estrutura atual detalhada (módulo a módulo): ver "Estrutura planejada" em `CLAUDE.md`.
+Resumo:
+
 ```
 coeus/
-├── coeus/
-│   ├── __init__.py
-│   ├── pdf_reader.py      # abre PDF, classifica página (texto|imagem), extrai conteúdo
-│   ├── extractor.py       # chamada Claude: página + contexto acumulado -> premissas
-│   ├── schemas.py         # modelos Pydantic (Premise, PageExtraction, DocumentContext)
-│   ├── pipeline.py        # orquestra: lê -> extrai -> acumula contexto -> salva
-│   ├── graph.py           # consolida premissas em graph.json
-│   └── cli.py             # `python -m coeus <arquivo.pdf>` / `serve`
-├── viz/index.html         # grafo 3D
+├── coeus/                 # pdf_reader, extractor, schemas, pipeline, graph, linker,
+│                          # writer, reviewer, fixer, library, nodes, flows, runner, cli
+├── flows/                 # catálogo de fluxos embutidos (*.json)
+├── viz/                   # index.html (biblioteca), graph.html (grafo 3D), flows.html (editor)
 ├── docs/PLAN.md           # este arquivo
 ├── samples/               # PDFs do usuário para teste
-├── data/                  # saída do pipeline
+├── data/                  # saída do pipeline (gitignored)
 └── tests/
 ```
