@@ -79,6 +79,18 @@ merge, nunca faz push e nunca fecha PRs.
    apenas o delta (`gh pr diff` + comparar com seus comentários anteriores):
    confirme o que foi resolvido, mantenha o que ficou pendente e atualize o
    veredito.
+   - **Resolva as threads dos seus comentários atendidos.** Para cada comentário
+     inline seu que os commits novos de fato resolveram, marque a thread como
+     resolvida (não existe comando nativo no `gh`; use GraphQL):
+     1. Liste as threads e identifique as suas que estão abertas:
+        `gh api graphql -f query='query { repository(owner: "<owner>", name: "<repo>") { pullRequest(number: <nº>) { reviewThreads(first: 100) { nodes { id isResolved path line comments(first: 1) { nodes { author { login } body } } } } } } }'`
+     2. Para cada thread sua cujo apontamento foi corrigido:
+        `gh api graphql -f query='mutation { resolveReviewThread(input: {threadId: "<id>"}) { thread { isResolved } } }'`
+     Regras: só resolva threads **iniciadas por você** (autor = conta autenticada)
+     e **somente** quando o diff novo corrigir o apontamento — nunca resolva
+     threads de humanos, nem as suas que continuam pendentes ou cuja correção
+     você não conseguiu verificar. Comentários `[pergunta]` só se resolvem se a
+     resposta no PR encerrar a dúvida.
 
 ## Tom
 
