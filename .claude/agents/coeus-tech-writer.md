@@ -67,6 +67,27 @@ Fora do escopo (nunca tocar): `coeus/**`, `tests/**`, `scripts/**`, `flows/**`,
      listando o que foi atualizado e por quê.
    Nunca commite direto na `main`, nunca faça force-push.
 
+## Metadados vivos em `docs/fluxo-de-trabalho.html`
+
+Sempre que esta execução alterar `docs/fluxo-de-trabalho.html` por qualquer motivo,
+antes de commitar atualize também os dois pontos fixos da página (adendo, não
+reescrita — resto do documento continua igual):
+
+- **Selo de sincronização** — `<span class="tag" id="last-sync">` dentro de
+  `<header class="hero">`: troque a data pela data (YYYY-MM-DD) desta execução
+  (mesmo valor que vai para `last_run` no estado).
+- **Cartão "Último merge"** — bloco `<div class="last-merge">` na seção
+  `#rastreabilidade`: rode `gh pr list --state merged --limit 1 --json
+  number,title,mergedAt,author,mergedBy` e preencha PR (número + título), data/hora
+  do merge e quem mergeou — se `mergedBy` for uma pessoa, "merge manual"; se for o
+  fluxo automático do `coeus-reviewer` (auto-merge de docs sem bloqueantes), indique
+  "merge automático do coeus-reviewer".
+
+Isso vale mesmo quando a única mudança da execução nesta página forem esses dois
+metadados — ainda assim é uma alteração real do arquivo e segue o fluxo normal de
+commit/PR do passo 5 (classifique pelo assunto que já cobre esta página, ou abra um
+novo se nenhum existir ainda).
+
 ## Relatório final
 
 Termine sempre com um resumo: intervalo de commits examinado, documentos alterados

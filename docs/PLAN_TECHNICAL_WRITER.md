@@ -41,6 +41,15 @@ com rastreabilidade (branch + PR revisável).
   documentação aparecem no diff do PR, (b) o estado foi atualizado com o SHA do HEAD,
   (c) rodar de novo sem commits novos não cria PR.
 
+### Metadados vivos em `docs/fluxo-de-trabalho.html` (feito, 2026-08-02, issue #12)
+- Sempre que uma execução alterar essa página, o agente também atualiza o selo
+  "sincronizado em" no `<header class="hero">` e o cartão "Último merge" na seção
+  `#rastreabilidade` (PR, data/hora, quem mergeou — `gh pr list --state merged
+  --limit 1 --json number,title,mergedAt,author,mergedBy`). Ver seção dedicada em
+  `.claude/agents/coeus-tech-writer.md`.
+- **Teste:** rodar o agente após um novo merge com alguma outra alteração na página;
+  o selo e o cartão devem refletir a execução atual, não ficar congelados na criação.
+
 ### Fase 2 — Execução agendada local
 - Job recorrente na máquina do usuário (Agendador de Tarefas do Windows ou rotina
   agendada do Claude Code) rodando o agente em modo headless, ex.:
