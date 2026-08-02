@@ -1,0 +1,75 @@
+# Coeus — Extrator de Premissas de PDFs
+
+**Coeus** (Céos, o titã grego da sabedoria) — pipeline que lê PDFs página a página, extrai
+**premissas** estruturadas via LLM (sem perder o contexto acumulado do documento)
+e as visualiza como um grafo 3D de conexões. As premissas serão usadas futuramente para
+derivar novas teorias.
+
+Plano detalhado com fases e testes: `docs/PLAN.md`.
+
+## Decisões de arquitetura (2026-07-29; provedor trocado em 2026-07-30)
+
+- **Extração:** Gemini API — modelo padrão **`gemini-3.5-flash-lite`** (trocado do Claude em
+  2026-07-30: ~7x mais barato e com free tier no AI Studio para validar a ideia; o plano era
+  `gemini-2.5-flash`, mas foi aposentado para contas novas. Upgrade para `gemini-3.6-flash` —
+  ou volta ao Claude — é uma linha de config se a qualidade pedir).
+  Structured outputs via `response_schema` (SDK `google-genai`) + Pydantic.
+- **PDFs:** mistos — o pipeline detecta por página se há texto nativo (extração direta via PyMuPDF) ou se é escaneada (envia a página renderizada como imagem para a visão do modelo).
+- **Stack:** Python 3.11+ (PyMuPDF, google-genai, pydantic, pytest).
+- **Storage:** JSON simples — um diretório por documento em `data/`, mais um `data/graph.json` global consolidado.
+- **Contexto:** contexto acumulado (running context) passado a cada página + **caching implícito**
+  do Gemini reaproveitando o prefixo estável (sem marcação manual; hits são best-effort).
+  Nada de contexto se perde entre páginas.
+- **Credencial:** `GEMINI_API_KEY` no `.env` da raiz (gerada em https://aistudio.google.com/apikey).
+- **Visualização:** HTML único com `3d-force-graph` (three.js) lendo `data/graph.json`, servido localmente.
+
+## Estrutura planejada
+
+```
+coeus/
+├── coeus/
+│   ├── __init__.py
+│   ├── pdf_reader.py      # abre PDF, classifica página (texto|imagem), extrai conteúdo
+│   ├── extractor.py       # chamada Gemini: página + contexto acumulado -> premissas
+│   ├── schemas.py         # modelos Pydantic (Premise, PageResult, DocumentContext)
+│   ├── pipeline.py        # orquestra: lê -> extrai -> acumula contexto -> salva
+│   ├── graph.py           # consolida premissas de todos os docs em graph.json
+│   ├── linker.py          # pontes semânticas entre docs (embeddings + cosseno)
+│   ├── writer.py          # artigo de síntese a partir das pontes (data/article.md)
+│   ├── reviewer.py        # parecer crítico do artigo (data/review.md)
+│   ├── fixer.py           # reescreve o artigo incorporando o parecer
+│   ├── nodes.py           # etapas como nós: portas de entrada/saída tipadas + params
+│   ├── flows.py           # schema/validação de fluxos (DAG) + catálogo
+│   ├── runner.py          # executa um fluxo nó a nó (estado em data/runs/)
+│   └── cli.py             # `python -m coeus <arquivo.pdf>`
+├── flows/                 # catálogo de fluxos embutidos (*.json)
+├── viz/index.html         # grafo 3D (3d-force-graph)
+├── viz/flows.html         # editor visual de fluxos (nós + arestas + catálogo)
+├── data/                  # saída (gitignore se virar repo)
+├── tests/
+└── CLAUDE.md
+```
+
+## Convenções
+
+- Sempre validar saída do modelo com Pydantic; nunca fazer parse manual de JSON solto.
+- IDs de premissa: `<slug-do-doc>-p<página>-<seq>` (ex.: `etica-p12-3`). Únicos e estáveis.
+- Toda chamada à API registra `usage` (input/output/cached/thinking) em log para controle de custo.
+- Prompt do sistema é **congelado** (sem timestamps/UUIDs) para o caching implícito funcionar.
+- Testes: pytest. Testes que chamam a API de verdade são marcados `@pytest.mark.live` e rodam só com `pytest -m live`.
+- Idioma do usuário: português (pt-BR). Respostas e docs em português; código/identificadores em inglês.
+
+## Documentação — responsabilidade do agente `coeus-tech-writer`
+
+A documentação do projeto (`CLAUDE.md`, `docs/`, `README.md`) é mantida pelo agente
+dedicado **`coeus-tech-writer`** (definição em `.claude/agents/coeus-tech-writer.md`;
+plano em `docs/PLAN_TECHNICAL_WRITER.md`).
+
+- **Sessões de implementação NÃO devem atualizar documentação** — foquem em código e
+  testes. O agente monitora o delta de commits/PRs (estado em
+  `docs/.tech-writer-state.json` — não editar manualmente) e sincroniza os docs depois,
+  em commits e PRs próprios (branches `docs/tech-writer-*`, PRs em draft).
+- Exceção: docstrings e comentários no código continuam sendo responsabilidade de quem
+  implementa.
+- Para disparar manualmente: peça "rode o coeus-tech-writer" ou invoque o subagente ao
+  final de uma entrega (Agent tool, `subagent_type: coeus-tech-writer`).

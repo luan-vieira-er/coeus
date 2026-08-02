@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>Coeus — Fluxos</title>
+  <style>
+    :root { --bg: #0b0e14; --card: #131826; --border: #2a3040; --muted: #8a93a6;
+            --accent: #5bc0eb; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: #e6e6e6;
+                 font-family: system-ui, sans-serif; font-size: 14px; }
+    .app { display: flex; height: 100vh; }
+
+    /* ---- sidebar ---- */
+    .side { width: 280px; flex: none; border-right: 1px solid var(--border);
+            padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
+    .side h1 { font-size: 18px; margin: 0; }
+    .side h1 a { color: var(--muted); text-decoration: none; font-size: 13px; }
+    .side h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
+               color: var(--muted); margin: 0 0 8px; }
+    .btn { background: #1d2434; border: 1px solid var(--border); color: #e6e6e6;
+           padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .btn:hover { background: #26304a; }
+    .btn.primary { background: #2b4a8f; border-color: #3a5eae; }
+    .btn.primary:hover { background: #34589f; }
+    .btn.run { background: #17552c; border-color: #22703c; }
+    .btn.run:hover { background: #1c6b37; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    select, input[type=text], input[type=number] {
+      background: #0f1420; color: #e6e6e6; border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 8px; font-size: 13px; width: 100%;
+      box-sizing: border-box; }
+    label.check { display: flex; gap: 8px; align-items: center; font-size: 13px;
+                  color: #cfd6e4; margin: 4px 0; }
+    .palette-item { background: var(--card); border: 1px solid var(--border);
+                    border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; }
+    .palette-item:hover { border-color: var(--accent); }
+    .palette-item b { font-size: 13px; }
+    .palette-item p { margin: 3px 0 0; font-size: 11px; color: var(--muted); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    #status-msg { font-size: 12px; color: var(--muted); white-space: pre-wrap; }
+    #status-msg.error { color: #e55934; }
+
+    /* ---- canvas ---- */
+    .main { flex: 1; overflow: auto; position: relative; }
+    #canvas { position: relative; width: 2400px; height: 1600px;
+              background-image: radial-gradient(#1a2030 1px, transparent 1px);
+              background-size: 24px 24px; }
+    #wires { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #wires path { fill: none; stroke: #4a5a7a; stroke-width: 2; }
+    #wires path.hit { stroke: transparent; stroke-width: 14; cursor: pointer; }
+    #wires path.hit:hover + path, #wires g:hover path.line { stroke: #e55934; }
+
+    .node { position: absolute; min-width: 170px; background: var(--card);
+            border: 2px solid var(--border); border-radius: 10px; user-select: none; }
+    .node.selected { border-color: var(--accent); }
+    .node .head { padding: 8px 12px; cursor: grab; border-bottom: 1px solid var(--border); }
+    .node .head b { font-size: 13px; }
+    .node .head span { display: block; font-size: 11px; color: var(--muted); }
+    .node .body { padding: 6px 0; }
+    .node .summary { padding: 0 12px 8px; font-size: 11px; color: var(--muted);
+                     max-width: 220px; }
+    .port { display: flex; align-items: center; gap: 6px; font-size: 11px;
+            color: #cfd6e4; padding: 3px 0; }
+    .port .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #6b7994;
+                 background: #0f1420; cursor: crosshair; flex: none; }
+    .port .dot:hover, .port .dot.pending { border-color: var(--accent); background: var(--accent); }
+    .port.in { padding-left: 6px; }
+    .port.out { justify-content: flex-end; padding-right: 6px; }
+    .dot[data-porttype="docs"]  { border-color: #9bc53d; }
+    .dot[data-porttype="links"] { border-color: #b388ff; }
+    .dot[data-porttype="graph"] { border-color: #5bc0eb; }
+    .dot[data-porttype="text"]  { border-color: #f2c14e; }
+
+    .node.st-running { border-color: #f2c14e; animation: pulse 1.2s infinite; }
+    .node.st-done    { border-color: #2c8a44; }
+    .node.st-error   { border-color: #e55934; }
+    .node.st-error .summary { color: #e55934; }
+    .node.st-skipped { opacity: .45; }
+    @keyframes pulse { 50% { box-shadow: 0 0 12px #f2c14e55; } }
+    .del { float: right; color: var(--muted); cursor: pointer; font-size: 12px; }
+    .del:hover { color: #e55934; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="side">
+    <h1>Coeus · Fluxos <a href="index.html">← biblioteca</a></h1>
+
+    <div>
+      <h3>Catálogo</h3>
+      <div class="field"><select id="catalog"></select></div>
+      <div class="row">
+        <button class="btn" onclick="loadSelectedFlow()">Carregar</button>
+        <button class="btn" onclick="newFlow()">Novo</button>
+      </div>
+    </div>
+
+    <div>
+      <h3>Fluxo atual</h3>
+      <div class="field"><label>Nome</label><input type="text" id="flow-name" /></div>
+      <div class="field"><label>Slug</label><input type="text" id="flow-slug" /></div>
+      <div class="field"><label>Descrição</label><input type="text" id="flow-desc" /></div>
+      <div class="row">
+        <button class="btn primary" onclick="saveFlow()">💾 Salvar</button>
+        <button class="btn run" onclick="runFlow()">▶ Rodar</button>
+      </div>
+      <p id="status-msg"></p>
+    </div>
+
+    <div>
+      <h3>Nós disponíveis (clique p/ adicionar)</h3>
+      <div id="palette"></div>
+    </div>
+
+    <div id="params-box" style="display:none">
+      <h3>Parâmetros — <span id="params-title"></span></h3>
+      <div id="params"></div>
+      <button class="btn" onclick="removeSelected()">🗑 Remover nó</button>
+    </div>
+
+    <p style="font-size:11px;color:var(--muted)">
+      Ligar nós: clique numa porta de <b>saída</b> e depois numa de <b>entrada</b>
+      do mesmo tipo (cor). Clique numa ligação para removê-la. Esc cancela.
+    </p>
+  </div>
+
+  <div class="main"><div id="canvas"><svg id="wires"></svg></div></div>
+</div>
+
+<script>
+let SPECS = {}, SAMPLES = [];
+let flow = emptyFlow();
+let selected = null;        // id do nó selecionado
+let pending = null;         // {nodeId, port} — porta de saída aguardando ligação
+let pollTimer = null;
+
+function emptyFlow() {
+  return { slug: "", name: "", description: "", nodes: [], edges: [] };
+}
+
+const $ = (id) => document.getElementById(id);
+const msg = (text, isError) => {
+  $("status-msg").textContent = text || "";
+  $("status-msg").className = isError ? "error" : "";
+};
+
+async function api(path, options) {
+  const resp = await fetch(path, options);
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    const detail = data.errors ? data.errors.join("\n") : (data.error || resp.statusText);
+    throw new Error(detail);
+  }
+  return data;
+}
+
+async function init() {
+  try {
+    const [nodesData, flowsData] = await Promise.all([api("/api/nodes"), api("/api/flows")]);
+    nodesData.nodes.forEach((spec) => (SPECS[spec.type] = spec));
+    SAMPLES = nodesData.samples;
+    $("palette").innerHTML = nodesData.nodes.map((spec) => `
+      <div class="palette-item" onclick="addNode('${spec.type}')">
+        <b>${spec.label}</b> <span style="color:var(--muted);font-size:11px">${spec.type}</span>
+        <p>${spec.description}</p>
+      </div>`).join("");
+    $("catalog").innerHTML = flowsData.flows.map((f) =>
+      `<option value="${f.slug}">${f.name}${f.builtin ? " (embutido)" : ""}</option>`).join("");
+  } catch (err) {
+    msg("Servidor fora do ar? Rode: python -m coeus serve\n" + err.message, true);
+  }
+}
+
+function newFlow() {
+  flow = emptyFlow(); selected = null; pending = null;
+  $("flow-name").value = ""; $("flow-slug").value = ""; $("flow-desc").value = "";
+  msg(""); render();
+}
+
+async function loadSelectedFlow() {
+  const slug = $("catalog").value;
+  if (!slug) return;
+  try {
+    flow = await api("/api/flows/" + encodeURIComponent(slug));
+    $("flow-name").value = flow.name; $("flow-slug").value = flow.slug;
+    $("flow-desc").value = flow.description || "";
+    selected = null; pending = null; msg("");
+    render();
+  } catch (err) { msg(err.message, true); }
+}
+
+function currentFlow() {
+  return {
+    ...flow,
+    slug: $("flow-slug").value.trim() || "sem-nome",
+    name: $("flow-name").value.trim() || "Sem nome",
+    description: $("flow-desc").value.trim(),
+  };
+}
+
+async function saveFlow() {
+  try {
+    const saved = await api("/api/flows", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(currentFlow()),
+    });
+    msg("Salvo em " + saved.path);
+    const flowsData = await api("/api/flows");
+    $("catalog").innerHTML = flowsData.flows.map((f) =>
+      `<option value="${f.slug}" ${f.slug === saved.slug ? "selected" : ""}>` +
+      `${f.name}${f.builtin ? " (embutido)" : ""}</option>`).join("");
+  } catch (err) { msg("Erro ao salvar:\n" + err.message, true); }
+}
+
+async function runFlow() {
+  try {
+    clearStatuses();
+    const started = await api("/api/flows/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ flow: currentFlow() }),
+    });
+    msg("Rodando… (" + started.run_id + ")");
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(() => poll(started.run_id), 1000);
+  } catch (err) { msg("Erro ao rodar:\n" + err.message, true); }
+}
+
+async function poll(runId) {
+  try {
+    const state = await api("/api/runs/" + runId);
+    for (const [nodeId, nodeState] of Object.entries(state.nodes)) {
+      const el = document.querySelector(`.node[data-id="${nodeId}"]`);
+      if (!el) continue;
+      el.className = "node st-" + nodeState.status +
+        (selected === nodeId ? " selected" : "");
+      el.querySelector(".summary").textContent =
+        nodeState.summary || nodeState.error || "";
+    }
+    if (state.status !== "running") {
+      clearInterval(pollTimer); pollTimer = null;
+      if (state.status === "done") { msg("✔ Fluxo concluído"); return; }
+      const details = [];
+      if (state.error) details.push(state.error);
+      for (const [nodeId, nodeState] of Object.entries(state.nodes)) {
+        if (nodeState.status === "error" && nodeState.error)
+          details.push(nodeId + ": " + nodeState.error);
+      }
+      msg("✖ Fluxo terminou com erro" +
+          (details.length ? ":\n" + details.join("\n") : ""), true);
+    }
+  } catch { /* servidor pode estar ocupado; tenta no próximo tick */ }
+}
+
+function clearStatuses() {
+  document.querySelectorAll(".node").forEach((el) => {
+    el.className = "node" + (selected === el.dataset.id ? " selected" : "");
+    el.querySelector(".summary").textContent = "";
+  });
+}
+
+/* ---------- edição do grafo ---------- */
+
+function addNode(type) {
+  const spec = SPECS[type];
+  let n = 1;
+  while (flow.nodes.some((node) => node.id === type + "-" + n)) n++;
+  const params = {};
+  spec.params.forEach((p) => { if (p.default !== null) params[p.name] = p.default; });
+  flow.nodes.push({ id: type + "-" + n, type, params, x: 80 + 30 * (n % 5), y: 80 + 40 * (n % 7) });
+  selectNode(type + "-" + n);
+}
+
+function removeSelected() {
+  if (!selected) return;
+  flow.nodes = flow.nodes.filter((node) => node.id !== selected);
+  flow.edges = flow.edges.filter((e) => e.source !== selected && e.target !== selected);
+  selected = null;
+  render();
+}
+
+function selectNode(id) {
+  selected = id;
+  render();
+}
+
+function portClick(event, nodeId, portName, isOutput) {
+  event.stopPropagation();
+  const spec = SPECS[flow.nodes.find((n) => n.id === nodeId).type];
+  if (isOutput) {
+    pending = { nodeId, port: portName,
+                type: spec.outputs.find((p) => p.name === portName).type };
+    render();
+    return;
+  }
+  if (!pending) { msg("Clique primeiro numa porta de saída.", true); return; }
+  const inType = spec.inputs.find((p) => p.name === portName).type;
+  if (inType !== pending.type) {
+    msg(`Tipos incompatíveis: ${pending.type} → ${inType}`, true);
+    pending = null; render(); return;
+  }
+  if (pending.nodeId === nodeId) { pending = null; render(); return; }
+  flow.edges = flow.edges.filter((e) => !(e.target === nodeId && e.target_port === portName));
+  flow.edges.push({ source: pending.nodeId, source_port: pending.port,
+                    target: nodeId, target_port: portName });
+  pending = null; msg("");
+  render();
+}
+
+function removeEdge(index) {
+  flow.edges.splice(index, 1);
+  render();
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { pending = null; render(); }
+});
+
+/* ---------- render ---------- */
+
+function render() {
+  const canvas = $("canvas");
+  canvas.querySelectorAll(".node").forEach((el) => el.remove());
+
+  for (const node of flow.nodes) {
+    const spec = SPECS[node.type];
+    if (!spec) continue;
+    const el = document.createElement("div");
+    el.className = "node" + (node.id === selected ? " selected" : "");
+    el.dataset.id = node.id;
+    el.style.left = node.x + "px";
+    el.style.top = node.y + "px";
+    el.innerHTML = `
+      <div class="head"><b>${spec.label}</b><span>${node.id}</span></div>
+      <div class="body">
+        ${spec.inputs.map((p) => `
+          <div class="port in">
+            <div class="dot" data-porttype="${p.type}" data-node="${node.id}"
+                 data-port="${p.name}" data-dir="in"></div>${p.label} <i style="color:var(--muted)">(${p.type})</i>
+          </div>`).join("")}
+        ${spec.outputs.map((p) => `
+          <div class="port out">${p.label} <i style="color:var(--muted)">(${p.type})</i>
+            <div class="dot ${pending && pending.nodeId === node.id && pending.port === p.name ? "pending" : ""}"
+                 data-porttype="${p.type}" data-node="${node.id}"
+                 data-port="${p.name}" data-dir="out"></div>
+          </div>`).join("")}
+      </div>
+      <div class="summary"></div>`;
+    el.querySelector(".head").addEventListener("pointerdown", (e) => startDrag(e, node));
+    el.addEventListener("click", () => selectNode(node.id));
+    el.querySelectorAll(".dot").forEach((dot) => {
+      dot.addEventListener("click", (e) =>
+        portClick(e, dot.dataset.node, dot.dataset.port, dot.dataset.dir === "out"));
+    });
+    canvas.appendChild(el);
+  }
+  drawWires();
+  renderParams();
+}
+
+function portCenter(nodeId, portName, dir) {
+  const dot = document.querySelector(
+    `.dot[data-node="${nodeId}"][data-port="${portName}"][data-dir="${dir}"]`);
+  if (!dot) return null;
+  const canvasRect = $("canvas").getBoundingClientRect();
+  const r = dot.getBoundingClientRect();
+  return { x: r.left + r.width / 2 - canvasRect.left, y: r.top + r.height / 2 - canvasRect.top };
+}
+
+function drawWires() {
+  const svg = $("wires");
+  svg.innerHTML = "";
+  flow.edges.forEach((edge, index) => {
+    const a = portCenter(edge.source, edge.source_port, "out");
+    const b = portCenter(edge.target, edge.target_port, "in");
+    if (!a || !b) return;
+    const dx = Math.max(40, Math.abs(b.x - a.x) / 2);
+    const d = `M ${a.x} ${a.y} C ${a.x + dx} ${a.y}, ${b.x - dx} ${b.y}, ${b.x} ${b.y}`;
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.innerHTML = `<path class="hit" d="${d}"></path><path class="line" d="${d}"></path>`;
+    g.querySelector(".hit").addEventListener("click", () => removeEdge(index));
+    svg.appendChild(g);
+  });
+}
+
+function startDrag(event, node) {
+  event.preventDefault();
+  const startX = event.clientX, startY = event.clientY;
+  const origX = node.x, origY = node.y;
+  const el = document.querySelector(`.node[data-id="${node.id}"]`);
+  function move(e) {
+    node.x = Math.max(0, origX + e.clientX - startX);
+    node.y = Math.max(0, origY + e.clientY - startY);
+    el.style.left = node.x + "px";
+    el.style.top = node.y + "px";
+    drawWires();
+  }
+  function up() {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+  }
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+}
+
+/* ---------- painel de parâmetros ---------- */
+
+function renderParams() {
+  const box = $("params-box");
+  const node = flow.nodes.find((n) => n.id === selected);
+  if (!node) { box.style.display = "none"; return; }
+  const spec = SPECS[node.type];
+  box.style.display = "";
+  $("params-title").textContent = node.id;
+  const container = $("params");
+  container.innerHTML = "";
+  if (!spec.params.length) container.innerHTML =
+    `<p style="font-size:12px;color:var(--muted)">Este nó não tem parâmetros.</p>`;
+
+  for (const param of spec.params) {
+    const wrap = document.createElement("div");
+    wrap.className = "field";
+    const value = node.params[param.name];
+
+    if (param.type === "bool") {
+      wrap.innerHTML = `<label class="check"><input type="checkbox"
+        ${value ? "checked" : ""}/> ${param.label}</label>`;
+      wrap.querySelector("input").addEventListener("change", (e) => {
+        node.params[param.name] = e.target.checked;
+      });
+    } else if (param.type === "pdf_list") {
+      wrap.innerHTML = `<label>${param.label}</label>` + SAMPLES.map((name) => `
+        <label class="check"><input type="checkbox" value="${name}"
+          ${(value || []).includes(name) ? "checked" : ""}/> ${name}</label>`).join("");
+      wrap.querySelectorAll("input").forEach((input) => {
+        input.addEventListener("change", () => {
+          node.params[param.name] = [...wrap.querySelectorAll("input:checked")]
+            .map((i) => i.value);
+        });
+      });
+    } else {
+      wrap.innerHTML = `<label>${param.label}</label>
+        <input type="number" ${param.type === "float" ? 'step="0.01"' : ""}
+          value="${value ?? ""}" />`;
+      wrap.querySelector("input").addEventListener("change", (e) => {
+        const raw = e.target.value;
+        node.params[param.name] = raw === "" ? null
+          : (param.type === "float" ? parseFloat(raw) : parseInt(raw, 10));
+      });
+    }
+    container.appendChild(wrap);
+  }
+}
+
+init().then(render);
+</script>
+</body>
+</html>

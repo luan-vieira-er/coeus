@@ -1,0 +1,13 @@
+[project]
+name = "coeus"
+version = "0.1.0"
+description = "Extrator de premissas de PDFs com grafo 3D de conexões"
+requires-python = ">=3.11"
+dependencies = ["google-genai", "pymupdf", "pydantic"]
+
+[tool.pytest.ini_options]
+markers = [
+    "live: testes que chamam a API real (rodar com: pytest -m live)",
+]
+addopts = "-m 'not live'"
+testpaths = ["tests"]

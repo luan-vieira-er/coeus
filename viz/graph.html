@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>Coeus — Grafo de Premissas</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b0e14; color: #e6e6e6;
+                 font-family: system-ui, sans-serif; overflow: hidden; }
+    #graph { width: 100vw; height: 100vh; }
+    #panel {
+      position: absolute; top: 12px; left: 12px; z-index: 10;
+      background: rgba(11, 14, 20, .85); border: 1px solid #2a3040;
+      border-radius: 8px; padding: 12px 16px; max-width: 380px; font-size: 13px;
+    }
+    #panel h1 { margin: 0 0 4px; font-size: 16px; }
+    #panel a { color: #5bc0eb; text-decoration: none; font-size: 12px; }
+    #panel .muted { color: #8a93a6; }
+    #detail { margin-top: 8px; display: none; }
+    #detail .kind { display: inline-block; padding: 1px 8px; border-radius: 10px;
+                    font-size: 11px; margin-right: 6px; }
+    #legend span { display: inline-block; margin-right: 10px; font-size: 12px; }
+    #legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+                margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <div id="panel">
+    <a href="index.html">← biblioteca</a>
+    <h1 id="title">Coeus</h1>
+    <div class="muted" id="stats">carregando…</div>
+    <div id="legend"></div>
+    <div id="detail"></div>
+  </div>
+  <div id="graph"></div>
+
+  <!-- versão pinada: URL flutuante (@1) deixava bundles velhos em cache no navegador -->
+  <script src="https://unpkg.com/3d-force-graph@1.73.0/dist/3d-force-graph.min.js"></script>
+  <script>
+    const KIND_COLORS = {
+      axiom: "#f2c14e",       // amarelo — assumida sem prova
+      definition: "#5bc0eb",  // azul — define conceito
+      claim: "#9bc53d",       // verde — afirmação defendida
+      inference: "#e55934",   // laranja — conclusão derivada
+    };
+    const KIND_LABELS = { axiom: "axioma", definition: "definição",
+                          claim: "afirmação", inference: "inferência" };
+
+    const docFilter = new URLSearchParams(location.search).get("doc");
+    document.getElementById("title").textContent =
+      docFilter ? `Coeus · ${docFilter}` : "Coeus · grafo global";
+
+    fetch("/data/graph.json")
+      .then(r => { if (!r.ok) throw new Error("data/graph.json não encontrado — rode: python -m coeus graph"); return r.json(); })
+      .then(data => init(filterByDoc(data, docFilter)))
+      .catch(err => { document.getElementById("stats").textContent = err.message; });
+
+    function filterByDoc(data, doc) {
+      if (!doc) return data;
+      const nodes = data.nodes.filter(n => n.doc === doc);
+      const ids = new Set(nodes.map(n => n.id));
+      const links = data.links.filter(l => ids.has(l.source) && ids.has(l.target));
+      return { nodes, links };
+    }
+
+    function init(data) {
+      const degree = {};
+      data.links.forEach(l => {
+        degree[l.source] = (degree[l.source] || 0) + 1;
+        degree[l.target] = (degree[l.target] || 0) + 1;
+      });
+
+      document.getElementById("stats").textContent =
+        `${data.nodes.length} premissas · ${data.links.length} conexões`;
+      document.getElementById("legend").innerHTML = Object.entries(KIND_COLORS)
+        .map(([k, c]) => `<span><i style="background:${c}"></i>${KIND_LABELS[k]}</span>`)
+        .join("") +
+        (data.links.some(l => l.kind === "semantic")
+          ? `<span><i style="background:#b57bd6"></i>ponte entre documentos</span>` : "");
+
+      const highlightNodes = new Set();
+      const highlightLinks = new Set();
+
+      const Graph = ForceGraph3D()(document.getElementById("graph"))
+        .graphData(data)
+        .backgroundColor("#0b0e14")
+        .nodeLabel(n => `<div style="max-width:320px"><b>[${n.doc} · p.${n.page}]</b><br>${n.text}</div>`)
+        .nodeColor(n => highlightNodes.size && !highlightNodes.has(n.id)
+          ? "#3a4152" : (KIND_COLORS[n.kind] || "#cccccc"))
+        .nodeVal(n => 2 + (degree[n.id] || 0) * 1.5)
+        .nodeOpacity(0.9)
+        .linkColor(l => highlightLinks.has(l) ? "#ffffff"
+          : (l.kind === "semantic" ? "#b57bd6" : "#4a5468"))
+        .linkWidth(l => highlightLinks.has(l) ? 2 : (l.kind === "semantic" ? 1.4 : 0.6))
+        .linkOpacity(0.5)
+        .linkLabel(l => l.kind === "semantic"
+          ? `ponte semântica · similaridade ${l.weight}` : "")
+        .linkDirectionalParticles(l => highlightLinks.has(l) ? 3 : 0)
+        .onNodeClick(node => {
+          highlightNodes.clear(); highlightLinks.clear();
+          highlightNodes.add(node.id);
+          data.links.forEach(l => {
+            const s = typeof l.source === "object" ? l.source.id : l.source;
+            const t = typeof l.target === "object" ? l.target.id : l.target;
+            if (s === node.id || t === node.id) {
+              highlightLinks.add(l); highlightNodes.add(s); highlightNodes.add(t);
+            }
+          });
+          showDetail(node, degree[node.id] || 0);
+          const dist = 120;
+          const ratio = 1 + dist / Math.hypot(node.x || 1, node.y || 1, node.z || 1);
+          Graph.cameraPosition(
+            { x: node.x * ratio, y: node.y * ratio, z: node.z * ratio }, node, 900);
+          Graph.nodeColor(Graph.nodeColor()); // força re-render
+        })
+        .onBackgroundClick(() => {
+          highlightNodes.clear(); highlightLinks.clear();
+          document.getElementById("detail").style.display = "none";
+          Graph.nodeColor(Graph.nodeColor());
+        });
+
+      // As forças customizadas só podem ser aplicadas com o engine já inicializado
+      // (registrar durante a construção mata a simulação — comportamento observado
+      // nas versões 1.73-1.80). Aplica no primeiro tick, uma vez só.
+      let applied = false;
+      Graph.onEngineTick(() => {
+        if (!applied) { applied = true; isolateDocBubbles(Graph, data); }
+      });
+
+      // enquadra o grafo quando a simulação assenta (uma vez só)
+      let fitted = false;
+      Graph.onEngineStop(() => {
+        if (!fitted) { fitted = true; Graph.zoomToFit(600); }
+      });
+
+      // expõe para inspeção/teste no console
+      window.Graph = Graph;
+    }
+
+    // Cada documento vira uma "bolha" própria: âncoras em círculo + força de
+    // agrupamento puxando cada nó para a âncora do seu documento. As pontes
+    // semânticas viram molas fracas e compridas — sem isso elas puxam as bolhas
+    // umas contra as outras e tudo vira uma nuvem única.
+    function isolateDocBubbles(Graph, data) {
+      const docs = [...new Set(data.nodes.map(n => n.doc))];
+      if (docs.length < 2) return;
+
+      const radius = Math.max(300, 35 * Math.sqrt(data.nodes.length));
+      const anchors = {};
+      docs.forEach((doc, i) => {
+        const angle = (2 * Math.PI * i) / docs.length;
+        anchors[doc] = { x: radius * Math.cos(angle), y: radius * Math.sin(angle), z: 0 };
+      });
+
+      const linkForce = Graph.d3Force("link");
+      const defaultStrength = linkForce.strength();
+      linkForce.strength(l => l.kind === "semantic" ? 0.005 : defaultStrength(l));
+      linkForce.distance(l => l.kind === "semantic" ? 250 : 30);
+
+      let nodes = [];
+      const strength = 0.35;
+      const cluster = alpha => {
+        for (const n of nodes) {
+          const a = anchors[n.doc];
+          if (!a) continue;
+          n.vx += (a.x - n.x) * strength * alpha;
+          n.vy += (a.y - n.y) * strength * alpha;
+          n.vz += (a.z - n.z) * strength * alpha;
+        }
+      };
+      cluster.initialize = ns => { nodes = ns; };
+      Graph.d3Force("cluster", cluster);
+      Graph.d3ReheatSimulation();
+    }
+
+    function showDetail(node, deg) {
+      const el = document.getElementById("detail");
+      el.style.display = "block";
+      const color = KIND_COLORS[node.kind] || "#ccc";
+      el.innerHTML = `
+        <span class="kind" style="background:${color};color:#0b0e14">${KIND_LABELS[node.kind] || node.kind}</span>
+        <span class="muted">${node.doc} · página ${node.page} · ${deg} conexão(ões)</span>
+        <p style="margin:6px 0 2px">${node.text}</p>
+        <div class="muted">${(node.concepts || []).join(" · ")}</div>`;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "slug": "so-extracao",
+  "name": "Só extração",
+  "description": "Processa os PDFs pendentes de samples/ e atualiza o grafo",
+  "nodes": [
+    {"id": "extract", "type": "extract", "params": {"pdfs": [], "reprocess": false}, "x": 60, "y": 140},
+    {"id": "graph", "type": "graph", "params": {}, "x": 360, "y": 140}
+  ],
+  "edges": [
+    {"source": "extract", "source_port": "docs", "target": "graph", "target_port": "docs"}
+  ]
+}

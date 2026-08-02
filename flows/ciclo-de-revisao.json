@@ -1,0 +1,15 @@
+{
+  "slug": "ciclo-de-revisao",
+  "name": "Ciclo de revisão",
+  "description": "Lê o artigo salvo, gera um parecer crítico e reescreve o artigo",
+  "nodes": [
+    {"id": "artigo", "type": "article_file", "params": {}, "x": 60, "y": 200},
+    {"id": "review", "type": "review", "params": {}, "x": 340, "y": 100},
+    {"id": "fix", "type": "fix", "params": {}, "x": 620, "y": 200}
+  ],
+  "edges": [
+    {"source": "artigo", "source_port": "text", "target": "review", "target_port": "text"},
+    {"source": "artigo", "source_port": "text", "target": "fix", "target_port": "article"},
+    {"source": "review", "source_port": "text", "target": "fix", "target_port": "review"}
+  ]
+}

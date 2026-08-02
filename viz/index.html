@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>Coeus — Biblioteca</title>
+  <style>
+    :root { --bg: #0b0e14; --card: #131826; --border: #2a3040; --muted: #8a93a6; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: #e6e6e6;
+                 font-family: system-ui, sans-serif; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
+    h1 { font-size: 26px; margin: 0; }
+    .sub { color: var(--muted); margin: 4px 0 24px; }
+    .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .btn { display: inline-block; background: #1d2434; border: 1px solid var(--border);
+           color: #e6e6e6; padding: 8px 14px; border-radius: 8px; text-decoration: none;
+           font-size: 14px; cursor: pointer; }
+    .btn:hover { background: #26304a; }
+    .btn.primary { background: #2b4a8f; border-color: #3a5eae; }
+    .btn.primary:hover { background: #34589f; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+            padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .card h2 { margin: 0; font-size: 17px; word-break: break-word; }
+    .card .src { color: var(--muted); font-size: 12px; }
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px;
+             font-weight: 600; }
+    .badge.done    { background: #17301c; color: #9bc53d; border: 1px solid #2c5230; }
+    .badge.partial { background: #33260f; color: #f2c14e; border: 1px solid #5a4517; }
+    .badge.empty   { background: #2a2a2a; color: #999;    border: 1px solid #444; }
+    .progress { height: 6px; background: #1d2434; border-radius: 3px; overflow: hidden; }
+    .progress i { display: block; height: 100%; background: #5bc0eb; }
+    .stats { display: flex; gap: 16px; font-size: 13px; color: var(--muted); }
+    .stats b { color: #e6e6e6; }
+    .card .actions { margin-top: auto; display: flex; gap: 8px; }
+    .pending { margin-top: 28px; }
+    .pending h3 { font-size: 15px; color: var(--muted); margin-bottom: 8px; }
+    .pending li { color: var(--muted); font-size: 14px; margin: 4px 0; }
+    code { background: #1d2434; border: 1px solid var(--border); border-radius: 5px;
+           padding: 1px 6px; font-size: 12px; }
+    #error { color: #e55934; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Coeus</h1>
+    <p class="sub">Biblioteca de documentos e premissas extraídas</p>
+
+    <div class="toolbar">
+      <a class="btn primary" href="graph.html">🌐 Grafo global (todos os documentos)</a>
+      <a class="btn" href="flows.html">🧩 Fluxos</a>
+      <button class="btn" onclick="load()">↻ Atualizar</button>
+      <span id="summary" class="sub" style="margin:0"></span>
+    </div>
+
+    <div id="error"></div>
+    <div id="docs" class="grid"></div>
+    <div id="pending" class="pending"></div>
+  </div>
+
+  <script>
+    const STATUS = {
+      done:    { label: "concluído", cls: "done" },
+      partial: { label: "em andamento", cls: "partial" },
+      empty:   { label: "vazio", cls: "empty" },
+    };
+
+    async function load() {
+      const errorEl = document.getElementById("error");
+      errorEl.textContent = "";
+      let data;
+      try {
+        const resp = await fetch("/api/library");
+        if (!resp.ok) throw new Error();
+        data = await resp.json();
+      } catch {
+        errorEl.textContent =
+          "Não consegui falar com /api/library — suba o servidor com: python -m coeus serve";
+        return;
+      }
+
+      document.getElementById("summary").textContent =
+        `${data.docs.length} documento(s) · ` +
+        `${data.docs.reduce((s, d) => s + d.premises, 0)} premissas no total`;
+
+      document.getElementById("docs").innerHTML = data.docs.map(card).join("") ||
+        `<p class="sub">Nenhum documento processado ainda. Rode:
+         <code>python -m coeus extract samples\\seu-arquivo.pdf</code></p>`;
+
+      const pendingEl = document.getElementById("pending");
+      pendingEl.innerHTML = data.unprocessed.length
+        ? `<h3>PDFs em samples/ ainda não processados</h3><ul>` +
+          data.unprocessed.map(name =>
+            `<li>${name} — <code>python -m coeus extract samples\\${name}</code></li>`).join("") +
+          `</ul>`
+        : "";
+    }
+
+    function card(doc) {
+      const status = STATUS[doc.status] || STATUS.empty;
+      const pct = doc.total_pages ? Math.round(100 * doc.pages_done / doc.total_pages) : 0;
+      const pageMix = doc.text_pages != null
+        ? `${doc.text_pages} texto · ${doc.image_pages} escaneada(s)` : "";
+      return `
+        <div class="card">
+          <div>
+            <span class="badge ${status.cls}">${status.label}</span>
+          </div>
+          <h2>${doc.doc}</h2>
+          <div class="src">${doc.source || ""} ${pageMix ? "· " + pageMix : ""}</div>
+          <div class="progress" title="${doc.pages_done}/${doc.total_pages ?? "?"} páginas">
+            <i style="width:${pct}%"></i>
+          </div>
+          <div class="stats">
+            <span><b>${doc.pages_done}</b>/${doc.total_pages ?? "?"} páginas</span>
+            <span><b>${doc.premises}</b> premissas</span>
+            <span><b>${doc.links}</b> conexões</span>
+          </div>
+          <div class="actions">
+            <a class="btn" href="graph.html?doc=${encodeURIComponent(doc.doc)}">Ver grafo</a>
+          </div>
+        </div>`;
+    }
+
+    load();
+    setInterval(load, 5000); // acompanha processamento em andamento
+  </script>
+</body>
+</html>

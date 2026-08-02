@@ -1,0 +1,21 @@
+{
+  "slug": "pipeline-completo",
+  "name": "Pipeline completo",
+  "description": "PDFs -> premissas -> grafo -> pontes semânticas -> artigo -> parecer -> correção",
+  "nodes": [
+    {"id": "extract", "type": "extract", "params": {"pdfs": [], "reprocess": false}, "x": 40, "y": 180},
+    {"id": "graph", "type": "graph", "params": {}, "x": 320, "y": 60},
+    {"id": "link", "type": "link", "params": {"top_k": 3}, "x": 320, "y": 260},
+    {"id": "article", "type": "article", "params": {"bridges": 40}, "x": 600, "y": 260},
+    {"id": "review", "type": "review", "params": {}, "x": 880, "y": 160},
+    {"id": "fix", "type": "fix", "params": {}, "x": 1160, "y": 260}
+  ],
+  "edges": [
+    {"source": "extract", "source_port": "docs", "target": "graph", "target_port": "docs"},
+    {"source": "extract", "source_port": "docs", "target": "link", "target_port": "docs"},
+    {"source": "link", "source_port": "links", "target": "article", "target_port": "links"},
+    {"source": "article", "source_port": "text", "target": "review", "target_port": "text"},
+    {"source": "article", "source_port": "text", "target": "fix", "target_port": "article"},
+    {"source": "review", "source_port": "text", "target": "fix", "target_port": "review"}
+  ]
+}
