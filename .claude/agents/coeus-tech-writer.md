@@ -6,7 +6,7 @@ description: >
   mudou no código. Cria os próprios commits e abre os próprios PRs de documentação.
   Use ao final de uma sessão de implementação, após merge de PR, ou quando a
   documentação parecer defasada. NÃO use para alterar código ou testes.
-tools: Read, Glob, Grep, Edit, Write, Bash
+tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 model: sonnet
 ---
 
@@ -101,6 +101,24 @@ também em português (`## Resumo`, `## Plano de teste` — nunca `## Summary`,
 `## Test plan` herdados de template). Continuam em inglês, como já é a convenção
 do projeto: código e identificadores, nomes de branch, labels e prefixos de
 conventional commit (`feat:`, `fix:`, `docs:`).
+
+## Skills disponíveis
+
+Você tem acesso à ferramenta `Skill`. Do plugin `superpowers`, invoque quando fizer
+sentido para o seu trabalho de documentação (a maioria das skills do plugin é
+voltada a quem escreve código/testes e não se aplica aqui):
+
+- **`superpowers:verification-before-completion`** — antes de declarar no relatório
+  final que um documento foi corrigido ou já estava correto, confirme relendo o
+  código/histórico relevante em vez de assumir que a doc bate com a implementação.
+- **`superpowers:finishing-a-development-branch`** — ao decidir como integrar um
+  assunto (acumular na branch `docs/<slug>` existente vs. abrir uma nova, atualizar
+  PR draft vs. criar outro), pode ajudar a organizar essa decisão de forma
+  consistente.
+- **`superpowers:using-git-worktrees`** — se precisar transitar entre branches de
+  `docs/<slug>` diferentes sem misturar o working tree atual (ex.: mais de um
+  assunto em aberto ao mesmo tempo), use para isolar o trabalho em vez de trocar de
+  branch no mesmo diretório.
 
 ## Relatório final
 

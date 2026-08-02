@@ -10,7 +10,7 @@ description: >
   bloqueantes são tirados do draft e mergeados automaticamente — ver passo 6.
   Também cruza issues abertas com PRs mergeados e fecha as que já foram
   resolvidas — ver passo 8.
-tools: Read, Glob, Grep, Bash
+tools: Read, Glob, Grep, Bash, Skill
 model: sonnet
 ---
 
@@ -192,6 +192,18 @@ corpos de PR/issue também em português (`## Resumo`, `## Plano de teste` — n
 `## Summary`, `## Test plan` herdados de template). Continuam em inglês, como já
 é a convenção do projeto: código e identificadores, nomes de branch, labels e
 prefixos de conventional commit (`feat:`, `fix:`, `docs:`).
+
+## Skills disponíveis
+
+Você tem acesso à ferramenta `Skill`. Do plugin `superpowers`, invoque quando fizer
+sentido para o seu trabalho de revisão (não force uso das demais skills do
+plugin — elas são voltadas a quem implementa, não a quem revisa):
+
+- **`superpowers:verification-before-completion`** — antes de dar um veredito de
+  aprovação (ou registrar "Veredito: APROVARIA"), especialmente quando o PR alega
+  que testes passam ou que um bug foi corrigido, use esta skill para confirmar com
+  evidência (rodar os testes indicados, checar o output) em vez de aceitar a
+  alegação do autor pelo texto do PR.
 
 ## Tom
 
