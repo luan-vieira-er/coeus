@@ -287,8 +287,11 @@
         </div>
         <div class="step-panel" data-panel="4">
           <h3>Decisão humana</h3>
-          <p>O merge é sempre manual. As labels de veredito (<code>review:aprovado</code> /
-          <code>review:bloqueado</code>) orientam a decisão, mas não a substituem.</p>
+          <p>PRs de documentação (branch <code>docs/*</code>) sem <code>[bloqueante]</code> são
+          tirados do draft e mergeados pelo próprio <code>coeus-reviewer</code> (squash + apaga a
+          branch). Para qualquer outra branch, o merge continua manual — as labels de veredito
+          (<code>review:aprovado</code> / <code>review:bloqueado</code>) orientam a decisão, mas
+          não a substituem.</p>
         </div>
       </div>
     </section>
@@ -297,7 +300,9 @@
       <p class="section-kicker">Quem faz o quê</p>
       <h2 class="section-title">Agentes</h2>
       <p class="section-lede">
-        Cada agente tem escopo estrito. Nenhum dos dois altera código, faz merge ou push.
+        Cada agente tem escopo estrito. Nenhum dos dois altera código nem faz push; o
+        <code>coeus-reviewer</code> é o único com uma exceção de merge, restrita a PRs de
+        documentação sem bloqueantes.
       </p>
       <div class="agents">
 
@@ -350,8 +355,15 @@
               </div>
             </dd>
 
+            <dt>Exceção de merge</dt>
+            <dd>PRs de branch <code>docs/*</code> sem <code>[bloqueante]</code>: sai do draft e
+            mergeia sozinho (squash + apaga a branch); também fecha issues abertas com
+            referência explícita (<code>closes</code>/<code>fixes</code>) resolvidas por PRs
+            mergeados</dd>
+
             <dt class="never">Nunca faz</dt>
-            <dd class="never">edita código, dá merge, push ou fecha PRs</dd>
+            <dd class="never">edita código ou faz push; para qualquer branch que não seja
+            <code>docs/*</code>, também não mergeia nem fecha PRs</dd>
           </dl>
         </article>
 
