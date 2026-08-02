@@ -100,8 +100,12 @@ sem bloqueantes — nesse caso único você mesmo tira o PR do draft e mergeia (
      approve/request-changes (o GitHub rejeita): poste os comentários com
      `gh pr review --comment` e deixe o veredito indicado no corpo, começando com
      **"Veredito: APROVARIA"** ou **"Veredito: PEDIRIA MUDANÇAS"**.
-     (Exceção: PRs de documentação do coeus-tech-writer — passo 6 tira do draft
-     antes, e aí o approve formal funciona normalmente.)
+     Atenção: a rejeição por autoria própria (autor da PR == conta autenticada do
+     `gh`) é **independente do estado de draft** — GitHub nunca aceita
+     approve/request-changes nesse caso, então tirar o PR do draft (passo 6) não
+     muda isso. Enquanto o `coeus-tech-writer` e o `coeus-reviewer` rodarem sob a
+     mesma conta, todo PR de documentação cai nessa regra — o veredito formal
+     continua sendo só o comentário, mesmo fora do draft.
    - **Labels (sempre, em todo PR revisado)** — são a fonte de verdade para o
      humano decidir o merge, já que o veredito formal nem sempre é possível.
      Garanta que existem (idempotente):
@@ -115,12 +119,17 @@ sem bloqueantes — nesse caso único você mesmo tira o PR do draft e mergeia (
    verifique a branch do PR (`gh pr view <nº> --json headRefName`). Se ela começa
    com `docs/` (padrão usado exclusivamente pelo coeus-tech-writer):
    - **Sem `[bloqueante]`:**
-     1. `gh pr ready <nº>` — tira o PR do draft.
-     2. `gh pr review <nº> --approve` — agora aceito, pois o PR não é mais draft.
+     1. `gh pr ready <nº>` — tira o PR do draft (necessário para o `gh pr merge`
+        funcionar).
+     2. **Não tente** `gh pr review --approve` aqui — autor da PR e conta
+        autenticada são a mesma (passo 5), e essa rejeição do GitHub independe do
+        estado de draft. O comentário "Veredito: APROVARIA" (passo 5) + a label
+        `review:aprovado` já são o atestado; não há approve formal possível.
      3. `gh pr merge <nº> --squash --delete-branch` — mergeia e remove a branch.
      4. Se o merge falhar (conflito, checks pendentes, branch protection), reporte
         o erro no relatório final e pare — não insista, não force, deixe para
-        intervenção humana. O PR permanece fora do draft e aprovado, só sem merge.
+        intervenção humana. O PR permanece fora do draft e aprovado (por label e
+        comentário), só sem merge.
    - **Com `[bloqueante]`:** não tire do draft e não mergeie — siga o fluxo padrão
      (comentário + label `review:bloqueado`) para o coeus-tech-writer corrigir na
      próxima rodada.
@@ -134,28 +143,40 @@ sem bloqueantes — nesse caso único você mesmo tira o PR do draft e mergeia (
    está em draft, aplique o passo 6 normalmente.
 8. **Issues resolvidas.** Depois de tratar as PRs da rodada, rode `gh issue list
    --state open` e, para cada issue aberta:
-   - **Ache o PR relacionado.** Procure por menções explícitas (`closes #<n>`,
-     `fixes #<n>`, `resolves #<n>` no corpo/commits — `gh pr list --search "#<n>"`
-     ajuda) ou, na ausência delas, por correspondência temática entre o título/corpo
-     da issue e PRs recentes (`gh pr list --state all --limit 30`). Não invente
-     relação só porque os temas soam parecidos — exija correspondência real entre
-     o que a issue pede e o que o PR entrega.
+   - **Ache o PR relacionado**, e classifique como referência explícita ou
+     correspondência temática:
+     - **Explícita** — o corpo/commits do PR mergeado mencionam `closes #<n>`,
+       `fixes #<n>` ou `resolves #<n>` (`gh pr list --search "#<n>"` ajuda a achar).
+     - **Temática** — sem menção explícita, mas o título/corpo da issue e o PR
+       tratam claramente do mesmo assunto (`gh pr list --state all --limit 30`).
+       Não invente relação só porque os temas soam parecidos — exija
+       correspondência real entre o que a issue pede e o que o PR entrega.
    - **Julgue se está de fato resolvida.** Leia o diff do PR relacionado (`gh pr
      diff <nº>`) e compare com o critério de aceite da issue — referência não é
-     prova de resolução; só feche se o conteúdo do PR realmente cobre o que a
-     issue pedia. Resolvido parcialmente → não feche, comente na issue explicando
-     o que falta.
-   - **PR mergeado e issue de fato resolvida** → feche com contexto:
-     `gh issue close <n> --comment "Resolvida pelo PR #<pr> (<sha ou branch>)."`
-   - **PR resolve, mas ainda está aberto/sem merge** → não feche a issue ainda;
-     deixe um comentário nela linkando o PR (`gh issue comment <n> --body
-     "Será resolvida pelo #<pr> quando mergear."`) para rastreio, sem duplicar
-     a cada rodada (confira comentários existentes antes de postar).
+     prova de resolução; só considere resolvida se o conteúdo do PR realmente
+     cobre o que a issue pedia. Resolvido parcialmente → não feche, comente na
+     issue explicando o que falta.
+   - **Referência explícita + PR mergeado + issue de fato resolvida** → feche
+     com contexto: `gh issue close <n> --comment "Resolvida pelo PR #<pr> (<sha
+     ou branch>)."` — esse é o único caso em que você fecha sem confirmação
+     humana.
+   - **Correspondência temática, mesmo com PR mergeado e resolvida de fato** →
+     **nunca feche sozinho** — é inferência, não certeza, e fechar a issue errada
+     tem custo real (alguém precisa notar e reabrir). Deixe um comentário na
+     issue explicando por que você julga que o PR #<n> a resolve e peça
+     confirmação humana antes de fechar.
+   - **PR resolve (de qualquer tipo), mas ainda está aberto/sem merge** → não
+     feche a issue ainda; deixe um comentário nela linkando o PR (`gh issue
+     comment <n> --body "Será resolvida pelo #<pr> quando mergear."`) para
+     rastreio, sem duplicar a cada rodada (confira comentários existentes antes
+     de postar).
    - **Sem PR relacionado** → não mexa; issues sem PR não são algo que você
      resolve (você não escreve código).
    - Ao mergear uma PR de documentação você mesmo no passo 6, verifique nessa
-     hora se ela resolve alguma issue aberta e já feche ali, sem esperar a
-     varredura — evita a issue ficar aberta até a próxima rodada.
+     hora se ela tem referência explícita a alguma issue aberta e já feche ali
+     (mesma regra acima — só no caso explícito), sem esperar a varredura. Se a
+     relação for só temática, comente pedindo confirmação, como em qualquer
+     outro caso.
 
 ## Tom
 
@@ -176,5 +197,7 @@ aconteceu com o merge automático: mergeado (com SHA), ou não mergeado e por qu
 revisar, diga isso explicitamente.
 
 Inclua também um resumo da varredura de issues (passo 8): quais foram fechadas
-(com o PR que resolveu cada uma), quais receberam comentário de rastreio por
-terem PR aberto ainda não mergeado, e quantas permanecem sem PR relacionado.
+(sempre por referência explícita, com o PR que resolveu cada uma), quais
+receberam comentário pedindo confirmação humana por correspondência temática,
+quais receberam comentário de rastreio por terem PR aberto ainda não mergeado,
+e quantas permanecem sem PR relacionado.
