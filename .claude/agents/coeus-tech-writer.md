@@ -78,15 +78,29 @@ reescrita — resto do documento continua igual):
   (mesmo valor que vai para `last_run` no estado).
 - **Cartão "Último merge"** — bloco `<div class="last-merge">` na seção
   `#rastreabilidade`: rode `gh pr list --state merged --limit 1 --json
-  number,title,mergedAt,author,mergedBy` e preencha PR (número + título), data/hora
-  do merge e quem mergeou — se `mergedBy` for uma pessoa, "merge manual"; se for o
-  fluxo automático do `coeus-reviewer` (auto-merge de docs sem bloqueantes), indique
-  "merge automático do coeus-reviewer".
+  number,title,mergedAt,mergedBy` e preencha PR (número + título), data/hora do
+  merge e quem mergeou. Para rotular o fluxo, **não infira pelo `mergedBy`** — o
+  `coeus-reviewer` roda sob a mesma conta autenticada do `gh` que o humano, então
+  `mergedBy.login` é idêntico nos dois casos. Use o marcador explícito que o
+  próprio reviewer deixa: verifique os comentários do PR mergeado
+  (`gh pr view <nº> --json comments`) — se existir o comentário
+  "Merge automático executado pelo coeus-reviewer." (postado no passo 6 do
+  `coeus-reviewer` logo após o `gh pr merge`), rotule "merge automático do
+  coeus-reviewer"; caso contrário, "merge manual".
 
 Isso vale mesmo quando a única mudança da execução nesta página forem esses dois
 metadados — ainda assim é uma alteração real do arquivo e segue o fluxo normal de
 commit/PR do passo 5 (classifique pelo assunto que já cobre esta página, ou abra um
 novo se nenhum existir ainda).
+
+## Idioma
+
+Toda prosa que você produz é em **pt-BR**: documentação, relatórios finais,
+mensagens de commit e títulos/corpos de PR. Cabeçalhos de seção em corpos de PR
+também em português (`## Resumo`, `## Plano de teste` — nunca `## Summary`,
+`## Test plan` herdados de template). Continuam em inglês, como já é a convenção
+do projeto: código e identificadores, nomes de branch, labels e prefixos de
+conventional commit (`feat:`, `fix:`, `docs:`).
 
 ## Relatório final
 

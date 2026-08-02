@@ -9,6 +9,17 @@ from typing import Any
 from .config import DATA_DIR, PROJECT_ROOT
 
 SAMPLES_DIR = PROJECT_ROOT / "samples"
+SAMPLE_GLOBS = ("*.pdf", "*.txt", "*.md")
+
+
+def sample_files(samples_dir: Path = SAMPLES_DIR) -> list[Path]:
+    """Lista os documentos válidos em samples/ (PDF e texto), em ordem estável."""
+    if not samples_dir.exists():
+        return []
+    return sorted(
+        (p for pattern in SAMPLE_GLOBS for p in samples_dir.glob(pattern)),
+        key=lambda p: p.name,
+    )
 
 
 def scan_library(
@@ -25,12 +36,11 @@ def scan_library(
     known_sources = {d["source"] for d in docs if d.get("source")}
     known_slugs = {d["doc"] for d in docs}
     unprocessed = []
-    if samples_dir.exists():
-        from .pipeline import slugify
+    from .pipeline import slugify
 
-        for pdf in sorted(samples_dir.glob("*.pdf")):
-            if pdf.name not in known_sources and slugify(pdf.stem) not in known_slugs:
-                unprocessed.append(pdf.name)
+    for sample in sample_files(samples_dir):
+        if sample.name not in known_sources and slugify(sample.stem) not in known_slugs:
+            unprocessed.append(sample.name)
 
     return {"docs": docs, "unprocessed": unprocessed}
 

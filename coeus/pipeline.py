@@ -20,10 +20,22 @@ from .config import DATA_DIR, MODEL
 from .extractor import build_page_content, extract_page
 from .pdf_reader import Page, read_pdf
 from .schemas import PageExtraction
+from .text_reader import read_text
 
 # Acima disso (~200k tokens estimados), colapsa o histórico antigo no running context.
 MAX_HISTORY_CHARS = 700_000
 KEEP_RECENT_PAGES = 8
+
+TEXT_SUFFIXES = {".txt", ".md"}
+
+
+def read_document(path: Path) -> list[Page]:
+    """Lê o documento (PDF ou texto) e devolve as páginas classificadas, na ordem."""
+    if path.suffix.lower() == ".pdf":
+        return read_pdf(path)
+    if path.suffix.lower() in TEXT_SUFFIXES:
+        return read_text(path)
+    raise ValueError(f"tipo de arquivo não suportado: {path.suffix}")
 
 
 def slugify(name: str) -> str:
@@ -145,7 +157,7 @@ def _history_chars(history: list[dict[str, Any]]) -> int:
 
 
 def process_document(
-    pdf_path: str | Path,
+    path: str | Path,
     *,
     slug: str | None = None,
     client: Any = None,
@@ -153,9 +165,11 @@ def process_document(
     model: str = MODEL,
     on_page: Callable[[int, int, PageExtraction], None] | None = None,
 ) -> dict[str, Any]:
-    """Processa um PDF inteiro. Retomável: pula páginas já salvas em disco."""
-    pdf_path = Path(pdf_path)
-    slug = slug or slugify(pdf_path.stem)
+    """Processa um documento (PDF, .txt ou .md) inteiro.
+
+    Retomável: pula páginas já salvas em disco."""
+    path = Path(path)
+    slug = slug or slugify(path.stem)
     store = DocumentStore(slug, data_dir)
 
     if client is None:
@@ -166,12 +180,12 @@ def process_document(
 
         client = genai.Client()
 
-    pages = read_pdf(pdf_path)
+    pages = read_document(path)
     total = len(pages)
     store.save_meta(
         {
             "doc": slug,
-            "source": pdf_path.name,
+            "source": path.name,
             "total_pages": total,
             "text_pages": sum(1 for p in pages if p.kind == "text"),
             "image_pages": sum(1 for p in pages if p.kind == "image"),
