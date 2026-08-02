@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Coeus — Fluxo de trabalho do repositório</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg: #F5F2EA;
+    --bg-card: #FCFAF5;
+    --bg-sunken: #ECE7DA;
+    --ink: #21201C;
+    --ink-dim: #5C574C;
+    --ink-faint: #8A8375;
+    --line: rgba(33,32,28,.13);
+    --line-strong: rgba(33,32,28,.22);
+    --accent: #CC6B49;
+    --accent-text: #A8502F;
+    --accent-soft: rgba(204,107,73,.12);
+    --slate: #3D4A5C;
+    --slate-soft: rgba(61,74,92,.10);
+    --green-real: #0e8a16;
+    --red-real: #d93f0b;
+    --radius: 6px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", ui-sans-serif, Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+  }
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page{ max-width: 960px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+  a{ color: var(--accent-text); }
+  a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
+    outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px;
+  }
+  code{ font-family: var(--font-mono); }
+
+  /* ---------- nav ---------- */
+  nav.top{
+    position: sticky; top: 0; z-index: 5;
+    display: flex; gap: 1.6rem; flex-wrap: wrap;
+    padding: 1rem 1.5rem;
+    margin: 0 -1.5rem 2.5rem;
+    background: rgba(245,242,234,.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+    font-size: .84rem;
+  }
+  nav.top a{
+    color: var(--ink-dim); text-decoration: none; font-weight: 500;
+    padding-bottom: .2rem; border-bottom: 2px solid transparent;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  nav.top a:hover{ color: var(--ink); }
+  nav.top a.active{ color: var(--accent-text); border-color: var(--accent); }
+
+  /* ---------- hero ---------- */
+  .hero{ padding: 2.6rem 0 3rem; border-bottom: 1px solid var(--line); }
+  .eyebrow{
+    font-family: var(--font-mono);
+    font-size: .74rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 .9rem;
+  }
+  h1.title{
+    font-size: clamp(2rem, 4.4vw, 2.7rem);
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: -.015em;
+    margin: 0 0 1rem;
+  }
+  .hero p.lede{ max-width: 58ch; color: var(--ink-dim); font-size: 1.05rem; margin: 0; }
+
+  section{ margin: 4rem 0; scroll-margin-top: 4.5rem; }
+  .reveal{ opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
+  .reveal.in-view{ opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce){ .reveal{ opacity:1; transform:none; transition:none; } }
+
+  h2.section-title{ font-size: 1.4rem; font-weight: 650; margin: 0 0 .35rem; letter-spacing: -.01em; }
+  .section-kicker{
+    font-family: var(--font-mono); font-size: .72rem;
+    color: var(--ink-faint); letter-spacing: .1em; text-transform: uppercase;
+    margin: 0 0 .5rem;
+  }
+  .section-lede{ color: var(--ink-dim); max-width: 64ch; margin: 0 0 1.8rem; }
+
+  /* ---------- tag ---------- */
+  .tag{
+    display:inline-block; font-family: var(--font-mono); font-size: .68rem;
+    color: var(--ink-dim); border: 1px solid var(--line-strong); border-radius: 3px;
+    padding: .12rem .5rem; vertical-align: middle; margin-left: .5rem; letter-spacing: .02em;
+  }
+
+  /* ---------- stepper (visão geral) ---------- */
+  .steps{ display:flex; gap: .5rem; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .steps button{
+    font-family: var(--font-sans); font-size: .88rem; font-weight: 550;
+    background: none; border: none; cursor: pointer; color: var(--ink-faint);
+    padding: .7rem .2rem .8rem; margin-right: 1.4rem;
+    border-bottom: 2px solid transparent; transition: color .15s ease, border-color .15s ease;
+  }
+  .steps button .n{ font-family: var(--font-mono); color: inherit; margin-right: .5rem; }
+  .steps button:hover{ color: var(--ink); }
+  .steps button[aria-selected="true"]{ color: var(--ink); border-color: var(--accent); }
+  .step-panels{ padding: 1.6rem 0 .2rem; }
+  .step-panel{ display:none; }
+  .step-panel.active{ display:block; animation: fade .25s ease; }
+  @keyframes fade{ from{ opacity:0; } to{ opacity:1; } }
+  .step-panel h3{ font-size: 1.05rem; margin: 0 0 .5rem; }
+  .step-panel p{ color: var(--ink-dim); max-width: 60ch; margin:0; }
+
+  /* ---------- agentes ---------- */
+  .agents{ display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  @media (max-width: 720px){ .agents{ grid-template-columns: 1fr; } }
+  .card{
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.5rem 1.5rem 1.3rem;
+    transition: box-shadow .15s ease, border-color .15s ease;
+  }
+  .card:hover{ box-shadow: 0 6px 18px rgba(33,32,28,.06); border-color: var(--line-strong); }
+  .card.tw{ border-top: 3px solid var(--slate); }
+  .card.rv{ border-top: 3px solid var(--accent); }
+  .card h3{ font-family: var(--font-mono); font-size: 1rem; margin: 0 0 .25rem; }
+  .card .role{ color: var(--ink-dim); font-size: .87rem; margin: 0 0 1.1rem; }
+  .card dl{ margin: 0; }
+  .card dt{ font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-faint); margin-top: .95rem; }
+  .card dt:first-of-type{ margin-top: 0; }
+  .card dd{ margin: .3rem 0 0; font-size: .88rem; color: var(--ink); }
+  .card code{ font-size: .85em; color: var(--accent-text); background: var(--accent-soft); padding: .05em .35em; border-radius: 3px; }
+  .never code{ color: var(--red-real); background: rgba(217,63,63,.08); }
+
+  .sev{ display:inline-flex; gap:.4rem; flex-wrap: wrap; margin: .3rem 0 0; padding:0; list-style:none; }
+  .sev li{ font-family: var(--font-mono); font-size: .74rem; border: 1px solid var(--line-strong); border-radius: 4px; padding: .1rem .5rem; color: var(--ink-dim); }
+
+  .verdict-labels{ display:flex; gap:.9rem; margin-top:.4rem; flex-wrap: wrap; }
+  .swatch{ display:flex; align-items:center; gap:.4rem; font-family: var(--font-mono); font-size:.78rem; color: var(--ink-dim); }
+  .swatch i{ width:.75rem; height:.75rem; border-radius: 2px; display:inline-block; }
+
+  /* ---------- agendamento / timeline ---------- */
+  .timeline-wrap{ background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.6rem 1.6rem 1.3rem; }
+  .timeline-track{
+    position: relative; height: 8px; border-radius: 4px; background: var(--bg-sunken);
+    margin: 2.6rem .5rem 1.6rem; cursor: crosshair;
+  }
+  .timeline-track .window{
+    position: absolute; top:0; bottom:0; left:0; right:0;
+    background: var(--slate-soft); border-radius: 4px;
+  }
+  .timeline-track .tick{ position:absolute; top: -3px; width: 1px; height: 14px; background: var(--line-strong); }
+  .timeline-track .tick.major{ background: var(--ink-faint); width: 1.5px; }
+  .timeline-track .tick-label{
+    position:absolute; top: -22px; transform: translateX(-50%);
+    font-family: var(--font-mono); font-size: .68rem; color: var(--ink-faint);
+  }
+  .timeline-track .now{
+    position:absolute; top: -10px; width: 2px; height: 28px; background: var(--accent);
+    transition: left .3s ease;
+  }
+  .timeline-track .now::after{
+    content: attr(data-time); position:absolute; top: -26px; left: 50%; transform: translateX(-50%);
+    font-family: var(--font-mono); font-size: .72rem; color: var(--accent-text); white-space: nowrap;
+    background: var(--bg-card); padding: 0 .2rem;
+  }
+  .timeline-tooltip{
+    position:absolute; bottom: 20px; transform: translateX(-50%);
+    font-family: var(--font-mono); font-size: .7rem; color: var(--bg-card);
+    background: var(--ink); padding: .15rem .45rem; border-radius: 3px;
+    pointer-events: none; opacity: 0; transition: opacity .1s ease;
+    white-space: nowrap;
+  }
+  .timeline-track:hover .timeline-tooltip{ opacity: 1; }
+  .timeline-status{ font-family: var(--font-mono); font-size: .83rem; color: var(--ink-dim); margin: 0; }
+  .timeline-status strong{ color: var(--accent-text); }
+
+  .routine-meta{ display:grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.8rem; }
+  @media (max-width: 720px){ .routine-meta{ grid-template-columns: 1fr; } }
+  .routine-meta div{ font-size: .87rem; }
+  .routine-meta dt{ color: var(--ink-faint); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; margin-bottom: .3rem; }
+  .routine-meta dd{ margin: 0; color: var(--ink-dim); }
+
+  /* ---------- rastreabilidade ---------- */
+  .code-block{ position: relative; }
+  .code-block pre{
+    background: var(--bg-sunken); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--font-mono); font-size: .82rem;
+    color: var(--ink-dim); margin: 0;
+  }
+  .copy-btn{
+    position: absolute; top: .55rem; right: .55rem;
+    font-family: var(--font-mono); font-size: .7rem; color: var(--ink-dim);
+    background: var(--bg-card); border: 1px solid var(--line-strong); border-radius: 4px;
+    padding: .25rem .55rem; cursor: pointer; transition: color .15s ease, border-color .15s ease;
+  }
+  .copy-btn:hover{ color: var(--ink); border-color: var(--ink-faint); }
+  .copy-btn.copied{ color: var(--accent-text); border-color: var(--accent); }
+  .trail-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; align-items:start; }
+  @media (max-width: 720px){ .trail-grid{ grid-template-columns: 1fr; } }
+  .trail-grid ul{ font-size:.88rem; color:var(--ink-dim); padding-left:1.1rem; margin:0; }
+  .trail-grid li + li{ margin-top: .35rem; }
+  .trail-grid p.label{ font-size:.85rem; color:var(--ink-dim); margin:0 0 .5rem; }
+
+  /* ---------- nota ---------- */
+  aside.note{
+    border-left: 2px solid var(--slate);
+    padding: .9rem 1.3rem;
+    background: var(--slate-soft);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: .89rem; color: var(--ink-dim);
+  }
+  aside.note strong{ color: var(--ink); }
+
+  footer{
+    margin-top: 4.5rem; padding-top: 1.4rem; border-top: 1px solid var(--line);
+    font-size: .8rem; color: var(--ink-faint);
+    display:flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <nav class="top" id="topnav">
+    <a href="#visao-geral">Visão geral</a>
+    <a href="#agentes">Agentes</a>
+    <a href="#agendamento">Agendamento</a>
+    <a href="#rastreabilidade">Rastreabilidade</a>
+  </nav>
+
+  <header class="hero">
+    <p class="eyebrow">Coeus · documentação viva</p>
+    <h1 class="title">Fluxo de trabalho do repositório</h1>
+    <p class="lede">
+      Como sessões de implementação, dois agentes automatizados e uma decisão humana
+      se combinam para manter código, documentação e revisão sincronizados.
+    </p>
+  </header>
+
+  <main>
+
+    <section id="visao-geral" class="reveal">
+      <p class="section-kicker">Do commit ao merge</p>
+      <h2 class="section-title">Visão geral</h2>
+      <p class="section-lede">Quatro etapas, sempre nesta ordem.</p>
+
+      <div class="steps" role="tablist" aria-label="Etapas do fluxo">
+        <button role="tab" aria-selected="true" data-step="1"><span class="n">01</span>Implementação</button>
+        <button role="tab" aria-selected="false" data-step="2"><span class="n">02</span>Commit e PR</button>
+        <button role="tab" aria-selected="false" data-step="3"><span class="n">03</span>Agentes automatizados</button>
+        <button role="tab" aria-selected="false" data-step="4"><span class="n">04</span>Decisão humana</button>
+      </div>
+      <div class="step-panels">
+        <div class="step-panel active" data-panel="1">
+          <h3>Implementação</h3>
+          <p>Uma sessão do Claude Code escreve funcionalidade e testes. Documentação não é
+          alterada nesta etapa — exceto docstrings e comentários no próprio código.</p>
+        </div>
+        <div class="step-panel" data-panel="2">
+          <h3>Commit e pull request</h3>
+          <p>O trabalho é enviado (push); um pull request é aberto quando há uma entrega
+          significativa para revisar.</p>
+        </div>
+        <div class="step-panel" data-panel="3">
+          <h3>Agentes automatizados</h3>
+          <p><code>coeus-tech-writer</code> sincroniza a documentação com o que mudou no
+          código. <code>coeus-reviewer</code> analisa o diff, comenta por severidade e
+          registra o veredito como label no PR.</p>
+        </div>
+        <div class="step-panel" data-panel="4">
+          <h3>Decisão humana</h3>
+          <p>O merge é sempre manual. As labels de veredito (<code>review:aprovado</code> /
+          <code>review:bloqueado</code>) orientam a decisão, mas não a substituem.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="agentes" class="reveal">
+      <p class="section-kicker">Quem faz o quê</p>
+      <h2 class="section-title">Agentes</h2>
+      <p class="section-lede">
+        Cada agente tem escopo estrito. Nenhum dos dois altera código, faz merge ou push.
+      </p>
+      <div class="agents">
+
+        <article class="card tw">
+          <h3>coeus-tech-writer</h3>
+          <p class="role">Mantém CLAUDE.md, docs/ e README.md sincronizados com o código.</p>
+          <dl>
+            <dt>Gatilho</dt>
+            <dd>fim de uma entrega, PR mesclado, ou pedido manual ("rode o coeus-tech-writer")</dd>
+
+            <dt>Lê</dt>
+            <dd>o delta de commits desde <code>docs/.tech-writer-state.json</code> (revisão completa na primeira execução)</dd>
+
+            <dt>Escreve</dt>
+            <dd><code>CLAUDE.md</code>, <code>docs/PLAN*.md</code>, <code>README.md</code> e novos documentos em <code>docs/</code></dd>
+
+            <dt class="never">Nunca toca</dt>
+            <dd class="never"><code>coeus/**</code> · <code>tests/**</code> · <code>flows/**</code> · <code>viz/**</code> · <code>data/**</code></dd>
+
+            <dt>Entrega</dt>
+            <dd>uma branch <code>docs/&lt;assunto&gt;</code> por tema, PR em <strong>draft</strong> — nunca commita direto na main</dd>
+
+            <dt>Regra de ouro</dt>
+            <dd>nada de fatos inventados: apenas o que o código ou o histórico do git comprovam</dd>
+          </dl>
+        </article>
+
+        <article class="card rv">
+          <h3>coeus-reviewer</h3>
+          <p class="role">Revisa pull requests abertos e registra um veredito por severidade.</p>
+          <dl>
+            <dt>Gatilho</dt>
+            <dd>PR aberto (varre os que ainda não revisou) ou pedido direto de revisão</dd>
+
+            <dt>Analisa, nesta ordem</dt>
+            <dd>correção → convenções do projeto → cobertura de testes → segredos → design</dd>
+
+            <dt>Comenta com severidade</dt>
+            <dd>
+              <ul class="sev">
+                <li>[bloqueante]</li><li>[sugestão]</li><li>[nit]</li><li>[pergunta]</li>
+              </ul>
+            </dd>
+
+            <dt>Labels sempre aplicadas</dt>
+            <dd>
+              <div class="verdict-labels">
+                <span class="swatch"><i style="background:var(--green-real)"></i>review:aprovado</span>
+                <span class="swatch"><i style="background:var(--red-real)"></i>review:bloqueado</span>
+              </div>
+            </dd>
+
+            <dt class="never">Nunca faz</dt>
+            <dd class="never">edita código, dá merge, push ou fecha PRs</dd>
+          </dl>
+        </article>
+
+      </div>
+    </section>
+
+    <section id="agendamento" class="reveal">
+      <p class="section-kicker">Quando os agentes rodam</p>
+      <h2 class="section-title">Agendamento <span class="tag">planejado — Fase 10</span></h2>
+      <p class="section-lede">
+        Os dois agentes devem rodar automaticamente, sem disparo manual: a cada 30 minutos,
+        das 09:00 às 18:00. O mecanismo de execução ainda não foi definido.
+      </p>
+
+      <div class="timeline-wrap">
+        <div class="timeline-track" id="timeline" aria-hidden="true">
+          <div class="window"></div>
+          <div id="ticks"></div>
+          <div class="now" id="now-marker" data-time=""></div>
+          <div class="timeline-tooltip" id="tt-tooltip">--:--</div>
+        </div>
+        <p class="timeline-status" id="timeline-status">calculando horário local…</p>
+      </div>
+
+      <div class="routine-meta">
+        <div>
+          <dt>Mecanismo (candidatos)</dt>
+          <dd>agendador de sessões do Claude Code · Tarefas do Windows chamando <code>claude -p</code> · GitHub Actions com <code>schedule</code></dd>
+        </div>
+        <div>
+          <dt>Requisitos</dt>
+          <dd><code>gh</code> autenticado no ambiente · no máximo uma execução concorrente por agente</dd>
+        </div>
+        <div>
+          <dt>Idempotência exigida</dt>
+          <dd>duas execuções seguidas sem mudanças no repositório não geram commit, PR ou comentário duplicado</dd>
+        </div>
+        <div>
+          <dt>Fora da janela</dt>
+          <dd>execução fora de 09:00–18:00 não deve disparar nada</dd>
+        </div>
+      </div>
+    </section>
+
+    <section id="rastreabilidade" class="reveal">
+      <p class="section-kicker">Como auditar o que já rodou</p>
+      <h2 class="section-title">Rastreabilidade</h2>
+      <p class="section-lede">
+        Tudo o que os agentes fazem fica registrado em arquivos comuns do repositório —
+        nenhum estado escondido.
+      </p>
+      <div class="trail-grid">
+        <div>
+          <p class="label"><code>docs/.tech-writer-state.json</code> guarda o ponto onde o tech-writer parou:</p>
+          <div class="code-block">
+            <button class="copy-btn" type="button" data-copy-target="state-json">copiar</button>
+            <pre id="state-json">{
+  "last_commit": "&lt;sha&gt;",
+  "last_run": "&lt;data ISO&gt;",
+  "topics": {
+    "&lt;assunto&gt;": {
+      "branch": "docs/&lt;assunto&gt;",
+      "pr": &lt;nº ou null&gt;,
+      "last_commit": "&lt;sha&gt;"
+    }
+  }
+}</pre>
+          </div>
+        </div>
+        <div>
+          <p class="label">Convenções de rastro:</p>
+          <ul>
+            <li>branch por assunto: <code>docs/&lt;assunto&gt;</code></li>
+            <li>commit: <code>docs(&lt;assunto&gt;): … (coeus-tech-writer)</code></li>
+            <li>PRs de documentação nascem em <strong>draft</strong></li>
+            <li>labels de veredito ficam no próprio PR revisado (seção Agentes)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <aside class="note reveal">
+      <strong>Nota.</strong> Este documento descreve o fluxo de <em>trabalho do repositório</em>
+      (pessoas, agentes e agendamento). Os fluxos definidos em <code>flows/*.json</code> são
+      DAGs do <em>pipeline de dados</em> (extração → grafo → artigo → revisão), editáveis em
+      <code>viz/flows.html</code>, e não têm relação com este processo.
+    </aside>
+
+  </main>
+
+  <footer>
+    <span>Escrito manualmente em 2026-08-02 (issue #6). Atualizações podem ser pedidas ao coeus-tech-writer.</span>
+    <span>Coeus — pipeline de premissas de PDFs</span>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  /* ---- stepper ---- */
+  var stepButtons = document.querySelectorAll(".steps button");
+  var stepPanels = document.querySelectorAll(".step-panel");
+  stepButtons.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      stepButtons.forEach(function(b){ b.setAttribute("aria-selected", "false"); });
+      stepPanels.forEach(function(p){ p.classList.remove("active"); });
+      btn.setAttribute("aria-selected", "true");
+      document.querySelector('.step-panel[data-panel="' + btn.dataset.step + '"]').classList.add("active");
+    });
+  });
+
+  /* ---- scroll-spy nav ---- */
+  var navLinks = document.querySelectorAll("#topnav a");
+  var sections = Array.prototype.map.call(navLinks, function(a){
+    return document.querySelector(a.getAttribute("href"));
+  });
+  function updateNav(){
+    var pos = window.scrollY + 90;
+    var current = sections[0];
+    sections.forEach(function(s){ if (s && s.offsetTop <= pos) current = s; });
+    navLinks.forEach(function(a){
+      a.classList.toggle("active", current && a.getAttribute("href") === "#" + current.id);
+    });
+  }
+  window.addEventListener("scroll", updateNav, { passive: true });
+  updateNav();
+
+  /* ---- reveal on scroll ---- */
+  var revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting){ entry.target.classList.add("in-view"); io.unobserve(entry.target); }
+      });
+    }, { threshold: .12 });
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add("in-view"); });
+  }
+
+  /* ---- timeline (09:00-18:00) ---- */
+  var track = document.getElementById("timeline");
+  var ticksHost = document.getElementById("ticks");
+  var nowMarker = document.getElementById("now-marker");
+  var status = document.getElementById("timeline-status");
+  var tooltip = document.getElementById("tt-tooltip");
+  var START = 9, END = 18;
+
+  function pct(hourDecimal){
+    return Math.min(1, Math.max(0, (hourDecimal - START) / (END - START))) * 100;
+  }
+  function fmt(hourDecimal){
+    var h = Math.floor(hourDecimal);
+    var m = Math.round((hourDecimal - h) * 60);
+    if (m === 60){ m = 0; h += 1; }
+    return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+  }
+
+  for (var h = START; h <= END; h += 0.5){
+    var tick = document.createElement("div");
+    tick.className = "tick" + (h % 3 === 0 ? " major" : "");
+    tick.style.left = pct(h) + "%";
+    ticksHost.appendChild(tick);
+    if (h % 3 === 0){
+      var label = document.createElement("div");
+      label.className = "tick-label";
+      label.style.left = pct(h) + "%";
+      label.textContent = fmt(h);
+      ticksHost.appendChild(label);
+    }
+  }
+
+  function updateNow(){
+    var now = new Date();
+    var hourDecimal = now.getHours() + now.getMinutes() / 60;
+    var inWindow = hourDecimal >= START && hourDecimal < END;
+    var p = pct(hourDecimal);
+    nowMarker.style.left = p + "%";
+    nowMarker.style.opacity = inWindow ? "1" : ".4";
+    nowMarker.setAttribute("data-time", fmt(hourDecimal));
+    status.innerHTML = "agora: <strong>" + fmt(hourDecimal) + "</strong> — " +
+      (inWindow
+        ? "dentro da janela (agentes poderão disparar quando o agendamento existir)"
+        : "fora da janela — próxima ativação às 09:00");
+  }
+  updateNow();
+  setInterval(updateNow, 60000);
+
+  track.addEventListener("mousemove", function(e){
+    var rect = track.getBoundingClientRect();
+    var frac = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    var hourDecimal = START + frac * (END - START);
+    tooltip.textContent = fmt(hourDecimal);
+    tooltip.style.left = (frac * 100) + "%";
+  });
+
+  /* ---- copy buttons ---- */
+  document.querySelectorAll(".copy-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var target = document.getElementById(btn.dataset.copyTarget);
+      var text = target.textContent;
+      navigator.clipboard.writeText(text).then(function(){
+        var original = btn.textContent;
+        btn.textContent = "copiado";
+        btn.classList.add("copied");
+        setTimeout(function(){ btn.textContent = original; btn.classList.remove("copied"); }, 1500);
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
