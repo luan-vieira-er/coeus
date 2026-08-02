@@ -63,5 +63,8 @@ com rastreabilidade (branch + PR revisável).
 - O agente documenta o que o código evidencia; decisões de arquitetura tomadas fora do
   repositório (conversas, e-mails) precisam ser registradas por quem as tomou — o
   agente não tem como conhecê-las.
-- PRs do agente nascem em **draft** de propósito: a revisão humana continua sendo o
-  portão de qualidade antes do merge.
+- PRs do agente nascem em **draft** de propósito: passam pela revisão do
+  `coeus-reviewer` antes do merge — sem `[bloqueante]`, ele mesmo tira do draft e
+  mergeia (squash + delete branch); com `[bloqueante]`, fica para o `coeus-tech-writer`
+  corrigir na próxima rodada. A revisão humana continua possível a qualquer momento,
+  mas deixou de ser o único portão para PRs de documentação.

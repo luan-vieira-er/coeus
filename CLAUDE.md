@@ -91,11 +91,24 @@ plano em `docs/PLAN_TECHNICAL_WRITER.md`).
 Pull requests são revisados pelo agente dedicado **`coeus-reviewer`** (definição em
 `.claude/agents/coeus-reviewer.md`), que lê o diff, comenta por severidade
 (`[bloqueante]`/`[sugestão]`/`[nit]`/`[pergunta]`) e conclui com aprovação ou pedido de
-mudanças. Ele nunca altera código, nunca mergeia e nunca faz push.
+mudanças. Ele nunca altera código e nunca faz push.
 
-- **Veredito por label** (fonte de verdade para o humano decidir o merge, já que PRs em
-  draft ou de autoria própria não aceitam approve/request-changes do GitHub):
-  `review:aprovado` (sem bloqueantes) ou `review:bloqueado` (há bloqueantes).
-- O **merge continua sendo etapa humana** — o agente só prepara e sinaliza.
+- **Veredito por label** (fonte de verdade para o humano decidir o merge quando o merge
+  automático abaixo não se aplica, já que PRs em draft ou de autoria própria não aceitam
+  approve/request-changes do GitHub): `review:aprovado` (sem bloqueantes) ou
+  `review:bloqueado` (há bloqueantes).
+- **Merge automático, só para PRs de documentação:** PRs de branch `docs/*` (padrão
+  exclusivo do `coeus-tech-writer`) sem `[bloqueante]` são tirados do draft e mergeados
+  (squash + delete branch) pelo próprio `coeus-reviewer`. Para qualquer outra branch
+  (`feat/*`, `fix/*` etc.) **o merge continua sendo etapa humana** — o agente só prepara
+  e sinaliza.
+- Também cruza issues abertas com PRs mergeados: fecha automaticamente as que têm
+  referência explícita (`closes`/`fixes`/`resolves`) e de fato resolvidas pelo diff;
+  correspondência só temática nunca fecha sozinha — vira comentário pedindo confirmação
+  humana.
+- Comentários `[bloqueante]`/`[sugestão]` sobre um problema objetivo (bug, quebra de
+  convenção do `CLAUDE.md`) com correção conhecida e sem depender de decisão do autor
+  podem vir com um bloco extra "Instrução de IA (copiar/colar)" — prompt pronto para
+  colar numa sessão de implementação do Claude Code.
 - Ambos os agentes (`coeus-tech-writer` e `coeus-reviewer`) têm agendamento automático
   planejado — ver Fase 10 em `docs/PLAN.md`.
