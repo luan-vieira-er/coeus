@@ -287,11 +287,12 @@
         </div>
         <div class="step-panel" data-panel="4">
           <h3>Decisão humana</h3>
-          <p>PRs de documentação (branch <code>docs/*</code>) sem <code>[bloqueante]</code> são
-          tirados do draft e mergeados pelo próprio <code>coeus-reviewer</code> (squash + apaga a
-          branch). Para qualquer outra branch, o merge continua manual — as labels de veredito
-          (<code>review:aprovado</code> / <code>review:bloqueado</code>) orientam a decisão, mas
-          não a substituem.</p>
+          <p>PRs de documentação (branch <code>docs/*</code>) já saem do draft sozinhos — o
+          próprio <code>coeus-tech-writer</code> promove a <strong>ready</strong> quando nenhum
+          PR de código aberto toca a área — e, sem <code>[bloqueante]</code>, são mergeados pelo
+          <code>coeus-reviewer</code> (squash + apaga a branch). Para qualquer outra branch, o
+          merge continua manual — as labels de veredito (<code>review:aprovado</code> /
+          <code>review:bloqueado</code>) orientam a decisão, mas não a substituem.</p>
         </div>
       </div>
     </section>
@@ -324,6 +325,11 @@
 
             <dt>Entrega</dt>
             <dd>uma branch <code>docs/&lt;assunto&gt;</code> por tema, PR em <strong>draft</strong> — nunca commita direto na main</dd>
+
+            <dt>Promoção a ready</dt>
+            <dd>ao final de cada execução, promove (<code>gh pr ready</code>) todo PR de docs
+            em draft cuja área não seja tocada por nenhum PR de código aberto; senão, mantém
+            em draft</dd>
 
             <dt>Regra de ouro</dt>
             <dd>nada de fatos inventados: apenas o que o código ou o histórico do git comprovam</dd>
@@ -360,6 +366,11 @@
             mergeia sozinho (squash + apaga a branch); também fecha issues abertas com
             referência explícita (<code>closes</code>/<code>fixes</code>) resolvidas por PRs
             mergeados</dd>
+
+            <dt>Issues de melhoria</dt>
+            <dd>achados não-bloqueantes com impacto real viram issue com a label
+            <code>review:melhoria</code> (dedupe contra issues abertas, referencia o PR de
+            origem); <code>[nit]</code>/<code>[pergunta]</code> não geram issue</dd>
 
             <dt class="never">Nunca faz</dt>
             <dd class="never">edita código ou faz push; para qualquer branch que não seja
@@ -418,8 +429,8 @@
       <div class="last-merge">
         <p class="label">Último merge no repositório:</p>
         <dl class="merge-meta">
-          <div><dt>PR</dt><dd>#35 — feat: template de issue executável (.github/ISSUE_TEMPLATE)</dd></div>
-          <div><dt>Quando</dt><dd>2026-08-02 20:42 UTC</dd></div>
+          <div><dt>PR</dt><dd>#41 — docs(fluxo): documenta o fluxo de trabalho vigente no README (épico #16)</dd></div>
+          <div><dt>Quando</dt><dd>2026-08-02 23:23 UTC</dd></div>
           <div><dt>Por / fluxo</dt><dd>luan-vieira-er (merge manual)</dd></div>
         </dl>
       </div>

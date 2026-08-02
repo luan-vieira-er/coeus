@@ -24,9 +24,15 @@ com rastreabilidade (branch + PR revisável).
   completa. Idempotente: rodar duas vezes seguidas sem commits novos não gera PR.
 - **Escopo estrito:** só `CLAUDE.md`, `docs/**` e `README.md`. Nunca toca código,
   testes, `pyproject.toml` ou `data/`.
-- **Entrega:** branch `docs/tech-writer-<YYYYMMDD-HHmm>` → commit
-  `docs: sincroniza documentação com <sha-curto> (coeus-tech-writer)` → push →
-  `gh pr create --draft`. Nunca commita na `main`, nunca faz force-push.
+- **Entrega:** as alterações são agrupadas por assunto — uma branch `docs/<assunto>`
+  por tema (acumulando commits ali se o assunto já tiver PR aberto) → commit
+  `docs(<assunto>): <o que mudou> (coeus-tech-writer)` → push → `gh pr create --draft`.
+  Nunca commita na `main`, nunca faz force-push.
+- **Promoção a ready:** ao final de cada execução, para todo PR de docs ainda em
+  draft (novo ou herdado), o agente verifica se algum PR de código aberto toca a
+  mesma área; se nenhum tocar, promove com `gh pr ready` (PRs que só atualizam
+  `docs/.tech-writer-state.json` são sempre promovidos). O merge continua fora da
+  alçada do agente — etapa humana ou auto-merge de docs do `coeus-reviewer`.
 - **Regra de ouro:** nada de fatos inventados — toda afirmação escrita deve ser
   verificável no código ou no histórico do git.
 
@@ -72,8 +78,11 @@ com rastreabilidade (branch + PR revisável).
 - O agente documenta o que o código evidencia; decisões de arquitetura tomadas fora do
   repositório (conversas, e-mails) precisam ser registradas por quem as tomou — o
   agente não tem como conhecê-las.
-- PRs do agente nascem em **draft** de propósito: passam pela revisão do
-  `coeus-reviewer` antes do merge — sem `[bloqueante]`, ele mesmo tira do draft e
-  mergeia (squash + delete branch); com `[bloqueante]`, fica para o `coeus-tech-writer`
-  corrigir na próxima rodada. A revisão humana continua possível a qualquer momento,
-  mas deixou de ser o único portão para PRs de documentação.
+- PRs do agente nascem em **draft**; o próprio `coeus-tech-writer` os promove a
+  **ready** ao final de uma execução seguinte, quando nenhum PR de código aberto
+  toca a mesma área (enquanto isso, seguem em draft). Uma vez fora do draft, a
+  revisão é do `coeus-reviewer` — sem `[bloqueante]`, ele mesmo tira do draft (se
+  ainda não estiver) e mergeia (squash + delete branch); com `[bloqueante]`, fica
+  para o `coeus-tech-writer` corrigir na próxima rodada. A revisão humana continua
+  possível a qualquer momento, mas deixou de ser o único portão para PRs de
+  documentação.

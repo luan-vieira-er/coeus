@@ -96,7 +96,9 @@ plano em `docs/PLAN_TECHNICAL_WRITER.md`).
 - **Sessões de implementação NÃO devem atualizar documentação** — foquem em código e
   testes. O agente monitora o delta de commits/PRs (estado em
   `docs/.tech-writer-state.json` — não editar manualmente) e sincroniza os docs depois,
-  em commits e PRs próprios (branches `docs/tech-writer-*`, PRs em draft).
+  em commits e PRs próprios (uma branch `docs/<assunto>` por tema, PRs em draft — o
+  próprio agente promove a `ready` ao final da execução quando nenhum PR de código
+  aberto toca a área documentada).
 - Exceção: docstrings e comentários no código continuam sendo responsabilidade de quem
   implementa.
 - Para disparar manualmente: peça "rode o coeus-tech-writer" ou invoque o subagente ao
@@ -122,6 +124,10 @@ mudanças. Ele nunca altera código e nunca faz push.
   referência explícita (`closes`/`fixes`/`resolves`) e de fato resolvidas pelo diff;
   correspondência só temática nunca fecha sozinha — vira comentário pedindo confirmação
   humana.
+- Achados não-bloqueantes com impacto real (dívida técnica, lacuna de teste relevante
+  etc.) viram issue com a label `review:melhoria` — dedupe contra issues abertas antes
+  de criar, referenciando o PR de origem; `[nit]`/`[pergunta]` e observações sem
+  consequência prática não geram issue.
 - Comentários `[bloqueante]`/`[sugestão]` sobre um problema objetivo (bug, quebra de
   convenção do `CLAUDE.md`) com correção conhecida e sem depender de decisão do autor
   podem vir com um bloco extra "Instrução de IA (copiar/colar)" — prompt pronto para
