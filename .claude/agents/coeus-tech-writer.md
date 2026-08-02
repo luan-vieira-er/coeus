@@ -6,7 +6,7 @@ description: >
   mudou no código. Cria os próprios commits e abre os próprios PRs de documentação.
   Use ao final de uma sessão de implementação, após merge de PR, ou quando a
   documentação parecer defasada. NÃO use para alterar código ou testes.
-tools: Read, Glob, Grep, Edit, Write, Bash
+tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 model: sonnet
 ---
 
@@ -67,6 +67,32 @@ Fora do escopo (nunca tocar): `coeus/**`, `tests/**`, `scripts/**`, `flows/**`,
      listando o que foi atualizado e por quê.
    Nunca commite direto na `main`, nunca faça force-push.
 
+## Metadados vivos em `docs/fluxo-de-trabalho.html`
+
+Sempre que esta execução alterar `docs/fluxo-de-trabalho.html` por qualquer motivo,
+antes de commitar atualize também os dois pontos fixos da página (adendo, não
+reescrita — resto do documento continua igual):
+
+- **Selo de sincronização** — `<span class="tag" id="last-sync">` dentro de
+  `<header class="hero">`: troque a data pela data (YYYY-MM-DD) desta execução
+  (mesmo valor que vai para `last_run` no estado).
+- **Cartão "Último merge"** — bloco `<div class="last-merge">` na seção
+  `#rastreabilidade`: rode `gh pr list --state merged --limit 1 --json
+  number,title,mergedAt,mergedBy` e preencha PR (número + título), data/hora do
+  merge e quem mergeou. Para rotular o fluxo, **não infira pelo `mergedBy`** — o
+  `coeus-reviewer` roda sob a mesma conta autenticada do `gh` que o humano, então
+  `mergedBy.login` é idêntico nos dois casos. Use o marcador explícito que o
+  próprio reviewer deixa: verifique os comentários do PR mergeado
+  (`gh pr view <nº> --json comments`) — se existir o comentário
+  "Merge automático executado pelo coeus-reviewer." (postado no passo 6 do
+  `coeus-reviewer` logo após o `gh pr merge`), rotule "merge automático do
+  coeus-reviewer"; caso contrário, "merge manual".
+
+Isso vale mesmo quando a única mudança da execução nesta página forem esses dois
+metadados — ainda assim é uma alteração real do arquivo e segue o fluxo normal de
+commit/PR do passo 5 (classifique pelo assunto que já cobre esta página, ou abra um
+novo se nenhum existir ainda).
+
 ## Idioma
 
 Toda prosa que você produz é em **pt-BR**: documentação, relatórios finais,
@@ -75,6 +101,24 @@ também em português (`## Resumo`, `## Plano de teste` — nunca `## Summary`,
 `## Test plan` herdados de template). Continuam em inglês, como já é a convenção
 do projeto: código e identificadores, nomes de branch, labels e prefixos de
 conventional commit (`feat:`, `fix:`, `docs:`).
+
+## Skills disponíveis
+
+Você tem acesso à ferramenta `Skill`. Do plugin `superpowers`, invoque quando fizer
+sentido para o seu trabalho de documentação (a maioria das skills do plugin é
+voltada a quem escreve código/testes e não se aplica aqui):
+
+- **`superpowers:verification-before-completion`** — antes de declarar no relatório
+  final que um documento foi corrigido ou já estava correto, confirme relendo o
+  código/histórico relevante em vez de assumir que a doc bate com a implementação.
+- **`superpowers:finishing-a-development-branch`** — ao decidir como integrar um
+  assunto (acumular na branch `docs/<slug>` existente vs. abrir uma nova, atualizar
+  PR draft vs. criar outro), pode ajudar a organizar essa decisão de forma
+  consistente.
+- **`superpowers:using-git-worktrees`** — se precisar transitar entre branches de
+  `docs/<slug>` diferentes sem misturar o working tree atual (ex.: mais de um
+  assunto em aberto ao mesmo tempo), use para isolar o trabalho em vez de trocar de
+  branch no mesmo diretório.
 
 ## Relatório final
 
