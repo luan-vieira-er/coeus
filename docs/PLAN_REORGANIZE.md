@@ -39,7 +39,7 @@ Resta só um detalhe: `fix_article` ainda não devolve `text` no resultado (etap
 
 ## Etapas
 
-### Etapa 1 — `coeus/nodes.py`: etapas como nós
+### Etapa 1 — `coeus/nodes.py`: etapas como nós (Feito, 2026-08-02)
 
 - `NodeSpec`: `type`, `label`, `description`, `params` (tipo/default/widget),
   `inputs`/`outputs` (portas tipadas: `docs` | `links` | `graph` | `text`) e
@@ -57,7 +57,7 @@ Resta só um detalhe: `fix_article` ainda não devolve `text` no resultado (etap
   corretos; `extract` pula doc pronto e refaz com `reprocess`; cada nó devolve a
   porta declarada.
 
-### Etapa 2 — `coeus/flows.py`: schema, validação e catálogo
+### Etapa 2 — `coeus/flows.py`: schema, validação e catálogo (Feito, 2026-08-02)
 
 - `Flow` (Pydantic): `slug`, `name`, `description`, `nodes[{id, type, params, x, y}]`,
   `edges[{source, source_port, target, target_port}]`.
@@ -72,7 +72,7 @@ Resta só um detalhe: `fix_article` ainda não devolve `text` no resultado (etap
 - **Testes** (`tests/test_flows.py`): cada validação com um caso que falha; embutidos
   carregam e validam; salvar/recarregar é idempotente; override por slug funciona.
 
-### Etapa 3 — `coeus/runner.py`: execução
+### Etapa 3 — `coeus/runner.py`: execução (Feito, 2026-08-02)
 
 - Ordenação topológica; roda nó a nó entregando saídas → entradas.
 - Cada execução tem `run_id`; estado por nó
@@ -82,7 +82,7 @@ Resta só um detalhe: `fix_article` ainda não devolve `text` no resultado (etap
 - **Testes** (`tests/test_runner.py`, nós fake): ordem respeitada; dados fluem entre
   nós; propagação de erro; arquivo de run reflete as transições.
 
-### Etapa 4 — CLI e API
+### Etapa 4 — CLI e API (código feito, 2026-08-02; testes pendentes)
 
 - CLI: `python -m coeus flow <slug|arquivo.json>` roda um fluxo no terminal
   (progresso por nó no stdout).
@@ -91,11 +91,13 @@ Resta só um detalhe: `fix_article` ainda não devolve `text` no resultado (etap
   `POST /api/flows` (salva validando antes), `POST /api/flows/run` (devolve `run_id`),
   `GET /api/runs/<run_id>`.
 - Execução no servidor roda numa **thread**; uma por vez (segunda tentativa → 409).
-- **Testes**: CLI `flow` com runner mockado; handlers testados via
-  `http.client` contra um servidor de teste (ou chamando as funções por trás
+- **Testes**: implementado no código (`coeus/cli.py`), mas ainda **sem testes automatizados**
+  — não há `tests/test_cli.py` nem cobertura do comando `flow` ou dos handlers HTTP
+  (`CoeusHandler`/`do_GET`/`do_POST`). Pendente: CLI `flow` com runner mockado; handlers
+  testados via `http.client` contra um servidor de teste (ou chamando as funções por trás
   dos endpoints — o que ficar mais simples).
 
-### Etapa 5 — `viz/flows.html`: editor visual
+### Etapa 5 — `viz/flows.html`: editor visual (Feito, 2026-08-02)
 
 - Canvas com nós arrastáveis; portas de entrada à esquerda, saída à direita; arestas
   em SVG; ligar = clicar saída → entrada (recusa tipos incompatíveis); clique na
@@ -117,19 +119,20 @@ Novo escopo (da descrição do projeto): premissas também de **textos**.
 - `library.scan_library` e o nó `extract` passam a listar/aceitar esses arquivos.
 - **Testes**: fatiamento, slug, pipeline com `.txt` (client mockado).
 
-### Etapa 7 — README.md e apresentação (pedido original)
+### Etapa 7 — README.md e apresentação (pedido original) (parcial, 2026-08-02)
 
 Por último, porque o README descreve o projeto **já reorganizado**:
 
-- `README.md` na raiz, para quem nunca viu o projeto: o que é (organizador simples de
-  fluxos de IA que gera grafos unindo premissas de documentos ou textos), screenshot/GIF
-  do editor e do grafo, quickstart (instalar → `.env` com `GEMINI_API_KEY` →
-  `python -m coeus serve`), tabela dos nós, exemplos de CLI, estrutura de pastas, custo
-  aproximado e como rodar os testes.
-- Atualizar a descrição do `pyproject.toml` e o parágrafo de abertura do `CLAUDE.md`
-  para o novo posicionamento.
-- Opcional (recomendado p/ compartilhar): `git init` + `.gitignore`
-  (`data/`, `.env`, `__pycache__/`, `.venv/`).
+- **Feito (2026-08-02):** `README.md` na raiz — visão geral, quickstart (instalar →
+  `.env` com `GEMINI_API_KEY` → `python -m coeus serve`), tabela dos nós, exemplos de
+  CLI, estrutura de pastas, custo aproximado e como rodar os testes.
+- **Pendente:** screenshot/GIF do editor e do grafo; atualizar a descrição do
+  `pyproject.toml` e o parágrafo de abertura do `CLAUDE.md` para o reposicionamento como
+  "organizador de fluxos de IA sobre documentos ou textos" — adiado porque a extração
+  (nó `extract`) ainda só aceita PDFs (a Etapa 6, textos como entrada de extração, segue
+  pendente); revisar o reposicionamento quando ela entrar.
+- Já existente (não pendente): `git init` + `.gitignore` (`data/`, `.env`,
+  `__pycache__/`, `.venv/`) — o projeto já tem remoto (`origin` no GitHub).
 
 ## Decisões já tomadas (para não rediscutir no meio)
 

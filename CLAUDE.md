@@ -21,7 +21,10 @@ Plano detalhado com fases e testes: `docs/PLAN.md`.
   do Gemini reaproveitando o prefixo estável (sem marcação manual; hits são best-effort).
   Nada de contexto se perde entre páginas.
 - **Credencial:** `GEMINI_API_KEY` no `.env` da raiz (gerada em https://aistudio.google.com/apikey).
-- **Visualização:** HTML único com `3d-force-graph` (three.js) lendo `data/graph.json`, servido localmente.
+- **Visualização:** três páginas HTML estáticas servidas localmente (`python -m coeus serve`),
+  lendo `data/*.json` via API do próprio servidor: `viz/index.html` (biblioteca — inventário
+  dos documentos processados), `viz/graph.html` (grafo 3D com `3d-force-graph`/three.js) e
+  `viz/flows.html` (editor visual de fluxos).
 
 ## Estrutura planejada
 
@@ -29,6 +32,8 @@ Plano detalhado com fases e testes: `docs/PLAN.md`.
 coeus/
 ├── coeus/
 │   ├── __init__.py
+│   ├── __main__.py        # entrypoint de `python -m coeus`
+│   ├── config.py          # PROJECT_ROOT, DATA_DIR, MODEL, load_env()
 │   ├── pdf_reader.py      # abre PDF, classifica página (texto|imagem), extrai conteúdo
 │   ├── extractor.py       # chamada Gemini: página + contexto acumulado -> premissas
 │   ├── schemas.py         # modelos Pydantic (Premise, PageResult, DocumentContext)
@@ -38,12 +43,14 @@ coeus/
 │   ├── writer.py          # artigo de síntese a partir das pontes (data/article.md)
 │   ├── reviewer.py        # parecer crítico do artigo (data/review.md)
 │   ├── fixer.py           # reescreve o artigo incorporando o parecer
+│   ├── library.py         # inventário da biblioteca (status dos docs, PDFs pendentes)
 │   ├── nodes.py           # etapas como nós: portas de entrada/saída tipadas + params
 │   ├── flows.py           # schema/validação de fluxos (DAG) + catálogo
 │   ├── runner.py          # executa um fluxo nó a nó (estado em data/runs/)
-│   └── cli.py             # `python -m coeus <arquivo.pdf>`
+│   └── cli.py             # `python -m coeus extract|graph|link|article|review|fix|flow|serve`
 ├── flows/                 # catálogo de fluxos embutidos (*.json)
-├── viz/index.html         # grafo 3D (3d-force-graph)
+├── viz/index.html         # biblioteca (inventário dos documentos)
+├── viz/graph.html         # grafo 3D (3d-force-graph)
 ├── viz/flows.html         # editor visual de fluxos (nós + arestas + catálogo)
 ├── data/                  # saída (gitignore se virar repo)
 ├── tests/
