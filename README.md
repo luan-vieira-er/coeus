@@ -110,6 +110,47 @@ pytest                 # suíte completa, sem chamadas reais à API
 pytest -m live          # inclui os testes que chamam a API de verdade (precisa de GEMINI_API_KEY)
 ```
 
+## Fluxo de trabalho
+
+O trabalho no Coeus é organizado em issues executáveis, PRs pequenos e dois agentes
+dedicados. As convenções abaixo valem para qualquer contribuição — humana ou de agente.
+
+**1. Issue = prompt autocontido.** Toda issue nova nasce do template
+[`.github/ISSUE_TEMPLATE/tarefa.md`](.github/ISSUE_TEMPLATE/tarefa.md): problema e porquê,
+escopo, fora do escopo, comportamento esperado, arquivos afetados, critérios de aceite,
+cenários de teste, dependências (`blockedBy: #N`) e rollout. Quem pega a issue não deveria
+precisar perguntar nada para começar. Regras de higiene embutidas no template: teste anda
+junto com a entrega (nunca uma issue só de testes), mudança de schema anda junto com a
+migração, nada de issue "foundation" (toda issue entrega comportamento observável).
+
+**2. Main sempre fresco.** Todo trabalho novo nasce de um `origin/main` recém-buscado.
+No início da sessão — e de novo antes do primeiro commit, se o main andou:
+
+```bash
+git fetch origin
+git merge origin/main        # ou: git rebase origin/main
+```
+
+Branch atrás do main é apontada pelo `coeus-reviewer` como `[bloqueante]`, antes de
+qualquer outra revisão.
+
+**3. PR de ~400 linhas.** PR não trivial mira ~400 linhas de diff (adições + remoções).
+Issue que claramente não cabe nesse alvo é quebrada em issues menores **antes** de começar
+a implementação, encadeadas via `blockedBy`. O alvo é heurística, não teto: volume
+mecânico (lockfiles, dados em `data/`, renomeações em massa) não conta. PR muito acima do
+alvo recebe `[sugestão]` pedindo quebra — nunca bloqueio.
+
+**Agentes.** A revisão de PRs é do [`coeus-reviewer`](.claude/agents/coeus-reviewer.md),
+que comenta por severidade (`[bloqueante]`/`[sugestão]`/`[nit]`/`[pergunta]`) e conclui com
+a label `review:aprovado` ou `review:bloqueado` — o merge é etapa humana, exceto em PRs de
+documentação (branch `docs/*`) sem bloqueantes. A documentação (`README.md`, `CLAUDE.md`,
+`docs/`) é mantida pelo [`coeus-tech-writer`](.claude/agents/coeus-tech-writer.md) em
+commits e PRs próprios: sessões de implementação cuidam de código e testes (docstrings e
+comentários inclusos), não dos docs.
+
+Detalhes e o restante das convenções (idioma, IDs de premissa, validação Pydantic, marca
+`@pytest.mark.live`) estão em [`CLAUDE.md`](CLAUDE.md).
+
 ## Estrutura de pastas
 
 Ver "Estrutura planejada" em [`CLAUDE.md`](CLAUDE.md) para a lista módulo a módulo.
