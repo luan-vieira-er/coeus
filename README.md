@@ -113,3 +113,72 @@ pytest -m live          # inclui os testes que chamam a API de verdade (precisa 
 ## Estrutura de pastas
 
 Ver "Estrutura planejada" em [`CLAUDE.md`](CLAUDE.md) para a lista módulo a módulo.
+
+## Abrir no VS Code
+
+1. Abra a pasta do repositório (`File > Open Folder...`).
+2. Instale as extensões **Python** e **Pylance** (recomendadas).
+3. Crie o `.venv` e instale as dependências como na seção [Instalação](#instalação).
+4. Selecione o interpretador: `Ctrl+Shift+P` → `Python: Select Interpreter` →
+   escolha `.venv\Scripts\python.exe` (Windows) ou `.venv/bin/python` (Linux/macOS).
+5. Rode os comandos de [Uso rápido](#uso-rápido) e [Testes](#testes) no terminal integrado.
+
+## Abrir no Orca
+
+Este repositório é trabalhado com o Orca (ferramenta interna de orquestração de
+worktrees/terminais usada pela equipe). Para começar uma tarefa isolada a partir de um
+`origin/main` recém-buscado (convenção "Main sempre fresco" — ver [`CLAUDE.md`](CLAUDE.md)):
+
+```powershell
+orca worktree create --repo name:coeus --name <nome-da-tarefa>
+```
+
+Isso cria um worktree novo a partir de `origin/main`. Para abrir um terminal nele e rodar
+o setup:
+
+```powershell
+orca terminal create --worktree active --command "python -m venv .venv; .venv\Scripts\Activate.ps1; pip install -e ."
+```
+
+Depois disso, os comandos de [Uso rápido](#uso-rápido) e [Testes](#testes) funcionam iguais.
+Use `orca worktree current` para confirmar em qual worktree/branch você está e
+`orca file open-changed --mode diff` para revisar o que foi alterado antes de commitar.
+
+## Skills recomendadas (Claude Code)
+
+Este repositório é trabalhado com Claude Code. Plugins habilitados:
+
+- **`superpowers`** — coleção de skills de processo (TDD, revisão de plano, debugging
+  sistemático etc.). Os subagentes `coeus-reviewer` e `coeus-tech-writer` (ver
+  `.claude/agents/`) já invocam as skills do plugin relevantes ao escopo deles: o
+  `coeus-tech-writer` usa `verification-before-completion`, `finishing-a-development-branch`
+  e `using-git-worktrees`; o `coeus-reviewer` usa `verification-before-completion`.
+- **`frontend-design`** — direção visual para as páginas em `viz/` (grafo 3D, editor de
+  fluxos).
+
+Instalado mas **desabilitado** hoje — habilite se o seu fluxo de trabalho se beneficiar:
+
+- **`hookify`** — cria hooks a partir de regras em markdown; útil para reforçar
+  automaticamente convenções do projeto (ex.: impedir que sessões de implementação editem
+  `CLAUDE.md`/`docs/**`, tarefa que é do `coeus-tech-writer`).
+
+Skills nativas (sem plugin, já disponíveis) úteis neste projeto:
+
+- **`simplify`** — revisão de simplificação/reuso do código alterado.
+- **`security-review`** — revisão de segurança do diff pendente (relevante porque o
+  projeto lida com chave de API em `.env`).
+- **`run`** — sobe a visualização (`python -m coeus serve`) para conferir uma mudança na
+  prática.
+
+Recomendados para instalar depois, se fizer sentido (`claude plugin install
+<nome>@claude-plugins-official`):
+
+- **`pyright-lsp`** — type checking/intelligence para Python.
+- **`feature-dev`** — workflow de exploração/arquitetura/revisão de qualidade, útil ao
+  atacar a Fase 10 do plano (agendamento automático de `coeus-tech-writer`/`coeus-reviewer`
+  — ver `docs/PLAN.md`) ou qualquer feature nova de maior escopo.
+
+**Não instalar** `code-review`, `pr-review-toolkit` ou `claude-md-management`: esses
+plugins duplicam o que `coeus-reviewer` e `coeus-tech-writer` já fazem com as convenções
+específicas deste projeto — rodar os dois geraria reviews/edições de documentação
+conflitantes.
