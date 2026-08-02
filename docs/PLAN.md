@@ -220,6 +220,26 @@ entradas obrigatórias conectadas; params desconhecidos rejeitados.
   fluxo do usuário sobrepõe embutido de mesmo slug.
 - `extract`: `reprocess=false` pula documento pronto; `reprocess=true` refaz (client mockado).
 
+### Fase 10 — Agendamento dos agentes (coeus-tech-writer e coeus-reviewer)
+
+Rodar os dois agentes automaticamente, sem disparo manual:
+
+- **Periodicidade (igual para os dois):** a cada **30 minutos**, das **09:00 às 18:00**.
+- **coeus-tech-writer:** verifica o delta de commits desde a última execução e
+  sincroniza a documentação (branches `docs/*` + PRs em draft). Sem delta, só
+  atualiza o estado e encerra.
+- **coeus-reviewer:** varre os PRs abertos e revisa os que ainda não revisou (ou que
+  receberam commits novos), aplicando as labels `review:aprovado`/`review:bloqueado`.
+  Sem PR novo/alterado, encerra sem postar nada.
+- **Mecanismo:** a definir — candidatos: agendador do Claude Code (cron de sessões
+  headless), Task Scheduler do Windows chamando `claude -p`, ou GitHub Actions com
+  schedule. Requisitos: `gh` autenticado no ambiente de execução e execuções
+  concorrentes proibidas (uma instância por agente por vez).
+- O merge dos PRs continua sendo **etapa humana** — os agentes só preparam e sinalizam.
+
+Testes/aceite: duas execuções consecutivas sem mudanças no repo não geram commit,
+PR nem comentário duplicado (idempotência); execução fora da janela 09–18 não dispara.
+
 ## Estrutura de pastas
 
 ```
