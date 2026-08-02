@@ -109,28 +109,34 @@ Resta só um detalhe: `fix_article` ainda não devolve `text` no resultado (etap
 - **Aceite:** validação manual no navegador (montar `so-extracao` do zero, salvar,
   rodar e ver os status mudarem).
 
-### Etapa 6 — Textos como entrada (além de PDFs)
+### Etapa 6 — Textos como entrada (além de PDFs) (Feito, 2026-08-02)
 
 Novo escopo (da descrição do projeto): premissas também de **textos**.
 
-- `samples/*.txt` e `samples/*.md` passam a ser documentos válidos: o leitor fatia o
-  texto em blocos de ~3k caracteres e cada bloco vira uma "página" `kind: text` —
+- `samples/*.txt` e `samples/*.md` passam a ser documentos válidos: `coeus/text_reader.py`
+  fatia o texto em blocos de ~3k caracteres e cada bloco vira uma "página" `kind: text` —
   o pipeline, o contexto acumulado e o storage não mudam em nada.
-- `library.scan_library` e o nó `extract` passam a listar/aceitar esses arquivos.
-- **Testes**: fatiamento, slug, pipeline com `.txt` (client mockado).
+- `library.scan_library`/`sample_files` e o nó `extract` (`coeus/nodes.py`) passam a
+  listar/aceitar esses arquivos; `pipeline.process_document` despacha por extensão
+  (`.pdf` → `read_pdf`, `.txt`/`.md` → `read_text`); CLI e `viz/index.html`/`viz/flows.html`
+  ajustados para não dizer só "PDF".
+- **Testes**: `tests/test_text_reader.py` (fatiamento em blocos), `tests/test_pipeline.py`
+  (pipeline completo com `.txt`, client mockado), `tests/test_library.py` e
+  `tests/test_flows.py` (listagem de amostras mistas na biblioteca e no nó `extract`).
 
-### Etapa 7 — README.md e apresentação (pedido original) (parcial, 2026-08-02)
+### Etapa 7 — README.md e apresentação (pedido original) (Feito, 2026-08-02)
 
 Por último, porque o README descreve o projeto **já reorganizado**:
 
 - **Feito (2026-08-02):** `README.md` na raiz — visão geral, quickstart (instalar →
   `.env` com `GEMINI_API_KEY` → `python -m coeus serve`), tabela dos nós, exemplos de
   CLI, estrutura de pastas, custo aproximado e como rodar os testes.
-- **Pendente:** screenshot/GIF do editor e do grafo; atualizar a descrição do
-  `pyproject.toml` e o parágrafo de abertura do `CLAUDE.md` para o reposicionamento como
-  "organizador de fluxos de IA sobre documentos ou textos" — adiado porque a extração
-  (nó `extract`) ainda só aceita PDFs (a Etapa 6, textos como entrada de extração, segue
-  pendente); revisar o reposicionamento quando ela entrar.
+- **Feito (2026-08-02):** reposicionamento do parágrafo de abertura do `CLAUDE.md` e do
+  `README.md` para "lê documentos (PDF, .txt, .md)", agora que a Etapa 6 tornou isso
+  verdade para o nó `extract`.
+- **Pendente (fora do escopo do coeus-tech-writer — exige sessão de código):**
+  screenshot/GIF do editor e do grafo; atualizar a descrição do `pyproject.toml`
+  (ainda "Extrator de premissas de PDFs com grafo 3D de conexões").
 - Já existente (não pendente): `git init` + `.gitignore` (`data/`, `.env`,
   `__pycache__/`, `.venv/`) — o projeto já tem remoto (`origin` no GitHub).
 
