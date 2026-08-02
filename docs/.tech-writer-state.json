@@ -1,5 +1,5 @@
 {
-  "last_commit": "226e632c0849778baca32775a8f1d362afaa68ae",
+  "last_commit": "9ca4ab5f3d36cac7868514564130b299f92463b4",
   "last_run": "2026-08-02",
   "topics": {
     "fluxos": {
@@ -11,11 +11,6 @@
       "branch": "docs/apresentacao",
       "pr": 4,
       "last_commit": "37dace5b78550094a02980afdfdbcbef75d947bc"
-    },
-    "agentes": {
-      "branch": "docs/agentes",
-      "pr": 5,
-      "last_commit": "ea5020ac80bfc146dc19108f045e0f4e2bff93ff"
     }
   }
 }
