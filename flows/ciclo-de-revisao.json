@@ -3,7 +3,7 @@
   "name": "Ciclo de revisão",
   "description": "Lê o artigo salvo, gera um parecer crítico e reescreve o artigo",
   "nodes": [
-    {"id": "artigo", "type": "article_file", "params": {}, "x": 60, "y": 200},
+    {"id": "artigo", "type": "text_source", "params": {"source": "file", "file": "article.md"}, "x": 60, "y": 200},
     {"id": "review", "type": "review", "params": {}, "x": 340, "y": 100},
     {"id": "fix", "type": "fix", "params": {}, "x": 620, "y": 200}
   ],

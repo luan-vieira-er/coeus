@@ -142,7 +142,7 @@ Nós (mapeiam 1:1 para os módulos já existentes):
 | `graph`     | —                                             | `docs: docs`                      | `graph: graph` |
 | `link`      | `threshold: float?`, `top_k: int`             | `docs: docs`                      | `links: links` |
 | `article`   | `bridges: int`                                | `links: links`                    | `text: text`   |
-| `article_file` | —                                          | —                                 | `text: text`   |
+| `text_source` | `source: file\|text`, `file: .md de data/`, `text: str` | —                | `text: text`   |
 | `review`    | —                                             | `text: text`                      | `text: text`   |
 | `fix`       | —                                             | `article: text`, `review: text`   | `text: text`   |
 

@@ -87,8 +87,15 @@ class CoeusHandler(http.server.SimpleHTTPRequestHandler):
                 if SAMPLES_DIR.exists()
                 else []
             )
+            data_files = (
+                sorted(p.name for p in DATA_DIR.glob("*.md")) if DATA_DIR.exists() else []
+            )
             self._send_json(
-                {"nodes": [spec.to_dict() for spec in NODES.values()], "samples": samples}
+                {
+                    "nodes": [spec.to_dict() for spec in NODES.values()],
+                    "samples": samples,
+                    "data_files": data_files,
+                }
             )
             return
 

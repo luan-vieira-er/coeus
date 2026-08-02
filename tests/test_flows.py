@@ -216,6 +216,29 @@ def test_salvar_fluxo_invalido_levanta(tmp_path: Path):
 
 
 # ---------------------------------------------------------------------------
+# nó text_source: arquivo x texto direto
+
+
+def test_text_source_le_arquivo_ou_texto_direto(tmp_path: Path):
+    ctx = RunContext(data_dir=tmp_path)
+    (tmp_path / "article.md").write_text("conteúdo salvo", encoding="utf-8")
+    spec = NODES["text_source"]
+
+    assert spec.run({"source": "file", "file": "article.md"}, {}, ctx) == {
+        "text": "conteúdo salvo"
+    }
+    assert spec.run({"source": "text", "text": "texto digitado"}, {}, ctx) == {
+        "text": "texto digitado"
+    }
+    with pytest.raises(ValueError, match="sem conteúdo"):
+        spec.run({"source": "text", "text": "   "}, {}, ctx)
+    with pytest.raises(FileNotFoundError):
+        spec.run({"source": "file", "file": "nao-existe.md"}, {}, ctx)
+    with pytest.raises(ValueError, match="inválido"):
+        spec.run({"source": "file", "file": "../fora.md"}, {}, ctx)
+
+
+# ---------------------------------------------------------------------------
 # nó extract: pular x reprocessar
 
 

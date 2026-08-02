@@ -5,146 +5,239 @@
   <link rel="icon" href="data:," />
   <title>Coeus — Fluxos</title>
   <style>
-    :root { --bg: #0b0e14; --card: #131826; --border: #2a3040; --muted: #8a93a6;
-            --accent: #5bc0eb; }
-    html, body { margin: 0; height: 100%; background: var(--bg); color: #e6e6e6;
-                 font-family: system-ui, sans-serif; font-size: 14px; }
+    :root {
+      --ink: #0a0d15;          /* noite */
+      --panel: #0e1320;
+      --card: #151b2b;
+      --line: #232b3e;
+      --text: #e9e5da;         /* branco-pergaminho */
+      --muted: #7e879c;
+      --gilt: #cba85c;         /* dourado de manuscrito */
+      --gilt-dim: #8a7440;
+      --ok: #6fbc8a;
+      --err: #e06552;
+      --t-docs: #9bc53d; --t-links: #b08bff; --t-graph: #5bc0eb; --t-text: #e3b341;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--ink); color: var(--text);
+                 font: 14px/1.45 system-ui, sans-serif; }
     .app { display: flex; height: 100vh; }
 
-    /* ---- sidebar ---- */
-    .side { width: 280px; flex: none; border-right: 1px solid var(--border);
-            padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
-    .side h1 { font-size: 18px; margin: 0; }
-    .side h1 a { color: var(--muted); text-decoration: none; font-size: 13px; }
-    .side h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
-               color: var(--muted); margin: 0 0 8px; }
-    .btn { background: #1d2434; border: 1px solid var(--border); color: #e6e6e6;
-           padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
-    .btn:hover { background: #26304a; }
-    .btn.primary { background: #2b4a8f; border-color: #3a5eae; }
-    .btn.primary:hover { background: #34589f; }
-    .btn.run { background: #17552c; border-color: #22703c; }
-    .btn.run:hover { background: #1c6b37; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    select, input[type=text], input[type=number] {
-      background: #0f1420; color: #e6e6e6; border: 1px solid var(--border);
-      border-radius: 6px; padding: 6px 8px; font-size: 13px; width: 100%;
-      box-sizing: border-box; }
-    label.check { display: flex; gap: 8px; align-items: center; font-size: 13px;
-                  color: #cfd6e4; margin: 4px 0; }
-    .palette-item { background: var(--card); border: 1px solid var(--border);
-                    border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; }
-    .palette-item:hover { border-color: var(--accent); }
-    .palette-item b { font-size: 13px; }
-    .palette-item p { margin: 3px 0 0; font-size: 11px; color: var(--muted); }
+    /* ---------- sidebar ---------- */
+    .side { width: 300px; flex: none; background: var(--panel);
+            border-right: 1px solid var(--line); overflow-y: auto;
+            display: flex; flex-direction: column; }
+    .brand { padding: 18px 20px 14px; border-bottom: 1px solid var(--line);
+             display: flex; align-items: baseline; justify-content: space-between; }
+    .brand b { font-family: var(--serif); font-size: 21px; font-weight: 600;
+               font-style: italic; letter-spacing: .02em; }
+    .brand b em { color: var(--gilt); font-style: italic; }
+    .brand a { color: var(--muted); font-size: 12px; text-decoration: none; }
+    .brand a:hover { color: var(--text); }
+
+    section { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+    section h3 { margin: 0 0 10px; font: 600 11px var(--mono); letter-spacing: .12em;
+                 text-transform: uppercase; color: var(--muted); }
+
+    .btn { background: transparent; border: 1px solid var(--line); color: var(--text);
+           padding: 7px 12px; border-radius: 7px; font-size: 13px; cursor: pointer; }
+    .btn:hover { border-color: var(--muted); }
+    .btn.gilt { background: var(--gilt); border-color: var(--gilt); color: #14100a;
+                font-weight: 600; }
+    .btn.gilt:hover { filter: brightness(1.08); }
+    .btn:focus-visible, input:focus-visible, select:focus-visible,
+    textarea:focus-visible { outline: 2px solid var(--gilt); outline-offset: 1px; }
+    .row { display: flex; gap: 8px; }
+    .row .grow { flex: 1; }
+
+    select, input[type=text], input[type=number], textarea {
+      width: 100%; background: #0a0f1a; color: var(--text);
+      border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px;
+      font-size: 13px; }
+    textarea { font-family: var(--mono); font-size: 12px; min-height: 110px; resize: vertical; }
     .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    #status-msg { font-size: 12px; color: var(--muted); white-space: pre-wrap; }
-    #status-msg.error { color: #e55934; }
+    .field > label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    label.check { display: flex; gap: 8px; align-items: center; font-size: 13px;
+                  margin: 5px 0; cursor: pointer; }
+    label.check input { accent-color: var(--gilt); }
 
-    /* ---- canvas ---- */
-    .main { flex: 1; overflow: auto; position: relative; }
+    .seg { display: flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+    .seg button { flex: 1; background: transparent; border: 0; color: var(--muted);
+                  padding: 6px 0; font-size: 12.5px; cursor: pointer; }
+    .seg button.on { background: var(--card); color: var(--gilt); font-weight: 600; }
+
+    .palette-item { border: 1px solid var(--line); border-radius: 8px;
+                    padding: 8px 11px; margin-bottom: 7px; cursor: pointer;
+                    transition: border-color .12s; }
+    .palette-item:hover { border-color: var(--gilt-dim); }
+    .palette-item .t { display: flex; justify-content: space-between; align-items: baseline; }
+    .palette-item b { font-size: 13px; font-weight: 600; }
+    .palette-item code { font: 11px var(--mono); color: var(--muted); }
+    .palette-item p { margin: 3px 0 0; font-size: 11.5px; color: var(--muted); }
+
+    #status-msg { font: 12px/1.5 var(--mono); color: var(--muted);
+                  white-space: pre-wrap; word-break: break-word; margin: 10px 0 0; }
+    #status-msg.ok { color: var(--ok); }
+    #status-msg.error { color: var(--err); }
+
+    .hint { font-size: 11.5px; color: var(--muted); margin: 0; }
+    .hint b { color: var(--text); font-weight: 600; }
+
+    /* ---------- canvas ---------- */
+    .main { flex: 1; overflow: auto; }
     #canvas { position: relative; width: 2400px; height: 1600px;
-              background-image: radial-gradient(#1a2030 1px, transparent 1px);
-              background-size: 24px 24px; }
+      background:
+        radial-gradient(circle, #2a3350 1.2px, transparent 1.3px) 0 0 / 90px 90px,
+        radial-gradient(circle, #1b2236 1px, transparent 1.1px) 30px 45px / 45px 45px; }
     #wires { position: absolute; inset: 0; width: 100%; height: 100%; }
-    #wires path { fill: none; stroke: #4a5a7a; stroke-width: 2; }
-    #wires path.hit { stroke: transparent; stroke-width: 14; cursor: pointer; }
-    #wires path.hit:hover + path, #wires g:hover path.line { stroke: #e55934; }
+    #wires path.line { fill: none; stroke-width: 1.6; opacity: .55; }
+    #wires path.hit { fill: none; stroke: transparent; stroke-width: 14; cursor: pointer; }
+    #wires g:hover path.line { stroke: var(--err); opacity: 1; }
+    #wires path.line.lit { stroke: var(--gilt); opacity: 1; stroke-width: 2;
+      stroke-dasharray: 7 5; animation: march 1s linear infinite; }
+    @keyframes march { to { stroke-dashoffset: -12; } }
 
-    .node { position: absolute; min-width: 170px; background: var(--card);
-            border: 2px solid var(--border); border-radius: 10px; user-select: none; }
-    .node.selected { border-color: var(--accent); }
-    .node .head { padding: 8px 12px; cursor: grab; border-bottom: 1px solid var(--border); }
-    .node .head b { font-size: 13px; }
-    .node .head span { display: block; font-size: 11px; color: var(--muted); }
+    #empty { position: absolute; left: 120px; top: 120px; max-width: 340px;
+             color: var(--muted); font-size: 13px; }
+    #empty h2 { font-family: var(--serif); font-style: italic; font-weight: 500;
+                color: var(--text); font-size: 20px; margin: 0 0 6px; }
+
+    .node { position: absolute; min-width: 176px; background: var(--card);
+            border: 1.5px solid var(--line); border-radius: 10px; user-select: none;
+            box-shadow: 0 4px 16px #0006; }
+    .node.selected { border-color: var(--gilt); }
+    .node .head { padding: 8px 12px 7px; cursor: grab;
+                  border-bottom: 1px solid var(--line); }
+    .node .head b { font-size: 13px; font-weight: 600; }
+    .node .head code { display: block; font: 10.5px var(--mono); color: var(--muted); }
     .node .body { padding: 6px 0; }
-    .node .summary { padding: 0 12px 8px; font-size: 11px; color: var(--muted);
-                     max-width: 220px; }
-    .port { display: flex; align-items: center; gap: 6px; font-size: 11px;
-            color: #cfd6e4; padding: 3px 0; }
-    .port .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #6b7994;
-                 background: #0f1420; cursor: crosshair; flex: none; }
-    .port .dot:hover, .port .dot.pending { border-color: var(--accent); background: var(--accent); }
-    .port.in { padding-left: 6px; }
-    .port.out { justify-content: flex-end; padding-right: 6px; }
-    .dot[data-porttype="docs"]  { border-color: #9bc53d; }
-    .dot[data-porttype="links"] { border-color: #b388ff; }
-    .dot[data-porttype="graph"] { border-color: #5bc0eb; }
-    .dot[data-porttype="text"]  { border-color: #f2c14e; }
+    .node .summary { padding: 0 12px 8px; font: 11px var(--mono); color: var(--muted);
+                     max-width: 230px; white-space: pre-wrap; }
+    .port { display: flex; align-items: center; gap: 7px; padding: 3px 0;
+            font: 11px var(--mono); color: var(--text); }
+    .port i { color: var(--muted); font-style: normal; }
+    .port.in  { padding-left: 7px; }
+    .port.out { justify-content: flex-end; padding-right: 7px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; flex: none;
+           background: #0a0f1a; border: 2px solid var(--muted); cursor: crosshair;
+           transition: box-shadow .12s; }
+    .dot[data-porttype=docs]  { border-color: var(--t-docs); }
+    .dot[data-porttype=links] { border-color: var(--t-links); }
+    .dot[data-porttype=graph] { border-color: var(--t-graph); }
+    .dot[data-porttype=text]  { border-color: var(--t-text); }
+    .dot:hover, .dot.pending { box-shadow: 0 0 8px 2px currentColor; }
+    .dot.pending { background: var(--gilt); border-color: var(--gilt); }
 
-    .node.st-running { border-color: #f2c14e; animation: pulse 1.2s infinite; }
-    .node.st-done    { border-color: #2c8a44; }
-    .node.st-error   { border-color: #e55934; }
-    .node.st-error .summary { color: #e55934; }
-    .node.st-skipped { opacity: .45; }
-    @keyframes pulse { 50% { box-shadow: 0 0 12px #f2c14e55; } }
-    .del { float: right; color: var(--muted); cursor: pointer; font-size: 12px; }
-    .del:hover { color: #e55934; }
+    .node.st-running { border-color: var(--gilt); animation: breathe 1.4s ease-in-out infinite; }
+    .node.st-done    { border-color: var(--ok); }
+    .node.st-error   { border-color: var(--err); }
+    .node.st-error .summary { color: var(--err); }
+    .node.st-skipped { opacity: .4; }
+    @keyframes breathe { 50% { box-shadow: 0 0 14px #cba85c55; } }
+
+    .chip { display: inline-block; font: 10px var(--mono); letter-spacing: .08em;
+            text-transform: uppercase; border-radius: 4px; padding: 1px 6px;
+            margin-top: 4px; }
+    .chip.running { color: var(--gilt); border: 1px solid var(--gilt-dim); }
+    .chip.done    { color: var(--ok);   border: 1px solid #2c5230; }
+    .chip.error   { color: var(--err);  border: 1px solid #5a2a20; }
+    .chip.skipped { color: var(--muted);border: 1px solid var(--line); }
+
+    @media (prefers-reduced-motion: reduce) {
+      #wires path.line.lit { animation: none; }
+      .node.st-running { animation: none; box-shadow: 0 0 14px #cba85c55; }
+    }
   </style>
 </head>
 <body>
 <div class="app">
   <div class="side">
-    <h1>Coeus · Fluxos <a href="index.html">← biblioteca</a></h1>
-
-    <div>
-      <h3>Catálogo</h3>
-      <div class="field"><select id="catalog"></select></div>
-      <div class="row">
-        <button class="btn" onclick="loadSelectedFlow()">Carregar</button>
-        <button class="btn" onclick="newFlow()">Novo</button>
-      </div>
+    <div class="brand">
+      <b>Coeus <em>· fluxos</em></b>
+      <a href="index.html">← biblioteca</a>
     </div>
 
-    <div>
+    <section>
+      <h3>Catálogo</h3>
+      <div class="row" style="margin-bottom:8px">
+        <select id="catalog" class="grow" aria-label="Fluxos do catálogo"></select>
+      </div>
+      <div class="row">
+        <button class="btn grow" onclick="loadSelectedFlow()">Carregar</button>
+        <button class="btn" onclick="newFlow()">Novo</button>
+      </div>
+    </section>
+
+    <section>
       <h3>Fluxo atual</h3>
       <div class="field"><label>Nome</label><input type="text" id="flow-name" /></div>
       <div class="field"><label>Slug</label><input type="text" id="flow-slug" /></div>
       <div class="field"><label>Descrição</label><input type="text" id="flow-desc" /></div>
       <div class="row">
-        <button class="btn primary" onclick="saveFlow()">💾 Salvar</button>
-        <button class="btn run" onclick="runFlow()">▶ Rodar</button>
+        <button class="btn grow" onclick="saveFlow()">Salvar no catálogo</button>
+        <button class="btn gilt grow" onclick="runFlow()">▶ Rodar</button>
       </div>
       <p id="status-msg"></p>
-    </div>
+    </section>
 
-    <div>
-      <h3>Nós disponíveis (clique p/ adicionar)</h3>
-      <div id="palette"></div>
-    </div>
-
-    <div id="params-box" style="display:none">
-      <h3>Parâmetros — <span id="params-title"></span></h3>
+    <section id="params-box" style="display:none">
+      <h3>Nó selecionado — <span id="params-title" style="text-transform:none"></span></h3>
       <div id="params"></div>
-      <button class="btn" onclick="removeSelected()">🗑 Remover nó</button>
-    </div>
+      <button class="btn" onclick="removeSelected()">Remover nó</button>
+    </section>
 
-    <p style="font-size:11px;color:var(--muted)">
-      Ligar nós: clique numa porta de <b>saída</b> e depois numa de <b>entrada</b>
-      do mesmo tipo (cor). Clique numa ligação para removê-la. Esc cancela.
-    </p>
+    <section>
+      <h3>Adicionar nós</h3>
+      <div id="palette"></div>
+    </section>
+
+    <section style="border-bottom:0">
+      <p class="hint">Ligar: clique numa porta de <b>saída</b>, depois numa de
+      <b>entrada</b> da mesma cor. Clique na ligação para removê-la ·
+      <b>Esc</b> cancela · <b>Delete</b> remove o nó selecionado.</p>
+    </section>
   </div>
 
-  <div class="main"><div id="canvas"><svg id="wires"></svg></div></div>
+  <div class="main">
+    <div id="canvas">
+      <svg id="wires"></svg>
+      <div id="empty" hidden>
+        <h2>Canvas vazio</h2>
+        Adicione nós pela paleta à esquerda ou carregue um fluxo do catálogo —
+        comece pelo <b>Pipeline completo</b>.
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
-let SPECS = {}, SAMPLES = [];
+let SPECS = {}, SAMPLES = [], DATA_FILES = [];
 let flow = emptyFlow();
-let selected = null;        // id do nó selecionado
-let pending = null;         // {nodeId, port} — porta de saída aguardando ligação
+let selected = null;      // id do nó selecionado
+let pending = null;       // porta de saída aguardando ligação
 let pollTimer = null;
+let nodeStatuses = {};    // id -> status da última execução
 
-function emptyFlow() {
-  return { slug: "", name: "", description: "", nodes: [], edges: [] };
-}
-
-const $ = (id) => document.getElementById(id);
-const msg = (text, isError) => {
-  $("status-msg").textContent = text || "";
-  $("status-msg").className = isError ? "error" : "";
+const TYPE_COLOR = { docs: "var(--t-docs)", links: "var(--t-links)",
+                     graph: "var(--t-graph)", text: "var(--t-text)" };
+const CHOICE_LABELS = { file: "Arquivo", text: "Escrever texto" };
+// visibilidade condicional de params (nó Texto: mostra só o campo da origem ativa)
+const PARAM_VISIBLE = {
+  text_source: {
+    file: (p) => (p.source || "file") === "file",
+    text: (p) => p.source === "text",
+  },
 };
+
+function emptyFlow() { return { slug: "", name: "", description: "", nodes: [], edges: [] }; }
+const $ = (id) => document.getElementById(id);
+
+function msg(text, kind) {
+  $("status-msg").textContent = text || "";
+  $("status-msg").className = kind || "";
+}
 
 async function api(path, options) {
   const resp = await fetch(path, options);
@@ -156,25 +249,33 @@ async function api(path, options) {
   return data;
 }
 
+async function refreshCatalog(selectSlug) {
+  const flowsData = await api("/api/flows");
+  $("catalog").innerHTML = flowsData.flows.map((f) =>
+    `<option value="${f.slug}" ${f.slug === selectSlug ? "selected" : ""}>` +
+    `${f.name}${f.builtin ? " · embutido" : ""}</option>`).join("");
+}
+
 async function init() {
   try {
-    const [nodesData, flowsData] = await Promise.all([api("/api/nodes"), api("/api/flows")]);
+    const nodesData = await api("/api/nodes");
     nodesData.nodes.forEach((spec) => (SPECS[spec.type] = spec));
     SAMPLES = nodesData.samples;
+    DATA_FILES = nodesData.data_files || [];
     $("palette").innerHTML = nodesData.nodes.map((spec) => `
-      <div class="palette-item" onclick="addNode('${spec.type}')">
-        <b>${spec.label}</b> <span style="color:var(--muted);font-size:11px">${spec.type}</span>
+      <div class="palette-item" onclick="addNode('${spec.type}')" tabindex="0"
+           onkeydown="if(event.key==='Enter')addNode('${spec.type}')">
+        <div class="t"><b>${spec.label}</b><code>${spec.type}</code></div>
         <p>${spec.description}</p>
       </div>`).join("");
-    $("catalog").innerHTML = flowsData.flows.map((f) =>
-      `<option value="${f.slug}">${f.name}${f.builtin ? " (embutido)" : ""}</option>`).join("");
+    await refreshCatalog();
   } catch (err) {
-    msg("Servidor fora do ar? Rode: python -m coeus serve\n" + err.message, true);
+    msg("Servidor fora do ar? Rode: python -m coeus serve\n" + err.message, "error");
   }
 }
 
 function newFlow() {
-  flow = emptyFlow(); selected = null; pending = null;
+  flow = emptyFlow(); selected = null; pending = null; nodeStatuses = {};
   $("flow-name").value = ""; $("flow-slug").value = ""; $("flow-desc").value = "";
   msg(""); render();
 }
@@ -186,9 +287,9 @@ async function loadSelectedFlow() {
     flow = await api("/api/flows/" + encodeURIComponent(slug));
     $("flow-name").value = flow.name; $("flow-slug").value = flow.slug;
     $("flow-desc").value = flow.description || "";
-    selected = null; pending = null; msg("");
+    selected = null; pending = null; nodeStatuses = {}; msg("");
     render();
-  } catch (err) { msg(err.message, true); }
+  } catch (err) { msg(err.message, "error"); }
 }
 
 function currentFlow() {
@@ -203,64 +304,57 @@ function currentFlow() {
 async function saveFlow() {
   try {
     const saved = await api("/api/flows", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify(currentFlow()),
     });
-    msg("Salvo em " + saved.path);
-    const flowsData = await api("/api/flows");
-    $("catalog").innerHTML = flowsData.flows.map((f) =>
-      `<option value="${f.slug}" ${f.slug === saved.slug ? "selected" : ""}>` +
-      `${f.name}${f.builtin ? " (embutido)" : ""}</option>`).join("");
-  } catch (err) { msg("Erro ao salvar:\n" + err.message, true); }
+    msg("Salvo no catálogo (" + saved.slug + ")", "ok");
+    await refreshCatalog(saved.slug);
+  } catch (err) { msg("Não deu para salvar:\n" + err.message, "error"); }
 }
 
 async function runFlow() {
   try {
-    clearStatuses();
+    nodeStatuses = {};
     const started = await api("/api/flows/run", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ flow: currentFlow() }),
     });
-    msg("Rodando… (" + started.run_id + ")");
+    msg("Rodando… " + started.run_id);
+    render();
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(() => poll(started.run_id), 1000);
-  } catch (err) { msg("Erro ao rodar:\n" + err.message, true); }
+  } catch (err) { msg("Não deu para rodar:\n" + err.message, "error"); }
 }
 
 async function poll(runId) {
   try {
     const state = await api("/api/runs/" + runId);
-    for (const [nodeId, nodeState] of Object.entries(state.nodes)) {
+    for (const [nodeId, ns] of Object.entries(state.nodes)) {
+      nodeStatuses[nodeId] = ns.status;
       const el = document.querySelector(`.node[data-id="${nodeId}"]`);
       if (!el) continue;
-      el.className = "node st-" + nodeState.status +
-        (selected === nodeId ? " selected" : "");
-      el.querySelector(".summary").textContent =
-        nodeState.summary || nodeState.error || "";
+      el.className = "node st-" + ns.status + (selected === nodeId ? " selected" : "");
+      el.querySelector(".summary").innerHTML =
+        (ns.status !== "pending"
+          ? `<span class="chip ${ns.status}">${ns.status}</span> ` : "") +
+        escapeHtml(ns.summary || ns.error || "");
     }
+    drawWires();
     if (state.status !== "running") {
       clearInterval(pollTimer); pollTimer = null;
-      if (state.status === "done") { msg("✔ Fluxo concluído"); return; }
+      if (state.status === "done") { msg("✔ Fluxo concluído", "ok"); return; }
       const details = [];
       if (state.error) details.push(state.error);
-      for (const [nodeId, nodeState] of Object.entries(state.nodes)) {
-        if (nodeState.status === "error" && nodeState.error)
-          details.push(nodeId + ": " + nodeState.error);
-      }
+      for (const [nodeId, ns] of Object.entries(state.nodes))
+        if (ns.status === "error" && ns.error) details.push(nodeId + ": " + ns.error);
       msg("✖ Fluxo terminou com erro" +
-          (details.length ? ":\n" + details.join("\n") : ""), true);
+          (details.length ? ":\n" + details.join("\n") : ""), "error");
     }
-  } catch { /* servidor pode estar ocupado; tenta no próximo tick */ }
+  } catch { /* servidor ocupado; tenta no próximo tick */ }
 }
 
-function clearStatuses() {
-  document.querySelectorAll(".node").forEach((el) => {
-    el.className = "node" + (selected === el.dataset.id ? " selected" : "");
-    el.querySelector(".summary").textContent = "";
-  });
-}
+const escapeHtml = (s) => s.replace(/[&<>"]/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /* ---------- edição do grafo ---------- */
 
@@ -270,7 +364,8 @@ function addNode(type) {
   while (flow.nodes.some((node) => node.id === type + "-" + n)) n++;
   const params = {};
   spec.params.forEach((p) => { if (p.default !== null) params[p.name] = p.default; });
-  flow.nodes.push({ id: type + "-" + n, type, params, x: 80 + 30 * (n % 5), y: 80 + 40 * (n % 7) });
+  flow.nodes.push({ id: type + "-" + n, type, params,
+                    x: 100 + 30 * (n % 5), y: 100 + 40 * (n % 7) });
   selectNode(type + "-" + n);
 }
 
@@ -282,10 +377,7 @@ function removeSelected() {
   render();
 }
 
-function selectNode(id) {
-  selected = id;
-  render();
-}
+function selectNode(id) { selected = id; render(); }
 
 function portClick(event, nodeId, portName, isOutput) {
   event.stopPropagation();
@@ -296,10 +388,10 @@ function portClick(event, nodeId, portName, isOutput) {
     render();
     return;
   }
-  if (!pending) { msg("Clique primeiro numa porta de saída.", true); return; }
+  if (!pending) { msg("Clique primeiro numa porta de saída.", "error"); return; }
   const inType = spec.inputs.find((p) => p.name === portName).type;
   if (inType !== pending.type) {
-    msg(`Tipos incompatíveis: ${pending.type} → ${inType}`, true);
+    msg(`Tipos incompatíveis: ${pending.type} → ${inType}`, "error");
     pending = null; render(); return;
   }
   if (pending.nodeId === nodeId) { pending = null; render(); return; }
@@ -310,13 +402,12 @@ function portClick(event, nodeId, portName, isOutput) {
   render();
 }
 
-function removeEdge(index) {
-  flow.edges.splice(index, 1);
-  render();
-}
+function removeEdge(index) { flow.edges.splice(index, 1); render(); }
 
 document.addEventListener("keydown", (e) => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
   if (e.key === "Escape") { pending = null; render(); }
+  if (e.key === "Delete" && selected && !typing) removeSelected();
 });
 
 /* ---------- render ---------- */
@@ -324,28 +415,32 @@ document.addEventListener("keydown", (e) => {
 function render() {
   const canvas = $("canvas");
   canvas.querySelectorAll(".node").forEach((el) => el.remove());
+  $("empty").hidden = flow.nodes.length > 0;
 
   for (const node of flow.nodes) {
     const spec = SPECS[node.type];
     if (!spec) continue;
+    const status = nodeStatuses[node.id];
     const el = document.createElement("div");
-    el.className = "node" + (node.id === selected ? " selected" : "");
+    el.className = "node" + (status ? " st-" + status : "") +
+                   (node.id === selected ? " selected" : "");
     el.dataset.id = node.id;
     el.style.left = node.x + "px";
     el.style.top = node.y + "px";
     el.innerHTML = `
-      <div class="head"><b>${spec.label}</b><span>${node.id}</span></div>
+      <div class="head"><b>${spec.label}</b><code>${node.id}</code></div>
       <div class="body">
         ${spec.inputs.map((p) => `
           <div class="port in">
             <div class="dot" data-porttype="${p.type}" data-node="${node.id}"
-                 data-port="${p.name}" data-dir="in"></div>${p.label} <i style="color:var(--muted)">(${p.type})</i>
+                 data-port="${p.name}" data-dir="in" title="entrada ${p.name} (${p.type})"></div>
+            ${p.label} <i>${p.type}</i>
           </div>`).join("")}
         ${spec.outputs.map((p) => `
-          <div class="port out">${p.label} <i style="color:var(--muted)">(${p.type})</i>
+          <div class="port out">${p.label} <i>${p.type}</i>
             <div class="dot ${pending && pending.nodeId === node.id && pending.port === p.name ? "pending" : ""}"
                  data-porttype="${p.type}" data-node="${node.id}"
-                 data-port="${p.name}" data-dir="out"></div>
+                 data-port="${p.name}" data-dir="out" title="saída ${p.name} (${p.type})"></div>
           </div>`).join("")}
       </div>
       <div class="summary"></div>`;
@@ -367,7 +462,8 @@ function portCenter(nodeId, portName, dir) {
   if (!dot) return null;
   const canvasRect = $("canvas").getBoundingClientRect();
   const r = dot.getBoundingClientRect();
-  return { x: r.left + r.width / 2 - canvasRect.left, y: r.top + r.height / 2 - canvasRect.top };
+  return { x: r.left + r.width / 2 - canvasRect.left,
+           y: r.top + r.height / 2 - canvasRect.top };
 }
 
 function drawWires() {
@@ -377,10 +473,17 @@ function drawWires() {
     const a = portCenter(edge.source, edge.source_port, "out");
     const b = portCenter(edge.target, edge.target_port, "in");
     if (!a || !b) return;
+    const sourceSpec = SPECS[flow.nodes.find((n) => n.id === edge.source)?.type];
+    const portType = sourceSpec?.outputs.find((p) => p.name === edge.source_port)?.type;
+    // a ligação "acende" enquanto o dado está sendo consumido ou acabou de passar
+    const lit = nodeStatuses[edge.source] === "done" &&
+                ["running", "done"].includes(nodeStatuses[edge.target]);
     const dx = Math.max(40, Math.abs(b.x - a.x) / 2);
     const d = `M ${a.x} ${a.y} C ${a.x + dx} ${a.y}, ${b.x - dx} ${b.y}, ${b.x} ${b.y}`;
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    g.innerHTML = `<path class="hit" d="${d}"></path><path class="line" d="${d}"></path>`;
+    g.innerHTML = `<path class="hit" d="${d}"></path>
+      <path class="line ${lit ? "lit" : ""}" d="${d}"
+            style="stroke:${TYPE_COLOR[portType] || "var(--muted)"}"></path>`;
     g.querySelector(".hit").addEventListener("click", () => removeEdge(index));
     svg.appendChild(g);
   });
@@ -417,10 +520,12 @@ function renderParams() {
   $("params-title").textContent = node.id;
   const container = $("params");
   container.innerHTML = "";
-  if (!spec.params.length) container.innerHTML =
-    `<p style="font-size:12px;color:var(--muted)">Este nó não tem parâmetros.</p>`;
+  const visible = PARAM_VISIBLE[node.type] || {};
+  const params = spec.params.filter((p) => !visible[p.name] || visible[p.name](node.params));
+  if (!params.length)
+    container.innerHTML = `<p class="hint">Este nó não tem parâmetros.</p>`;
 
-  for (const param of spec.params) {
+  for (const param of params) {
     const wrap = document.createElement("div");
     wrap.className = "field";
     const value = node.params[param.name];
@@ -431,16 +536,57 @@ function renderParams() {
       wrap.querySelector("input").addEventListener("change", (e) => {
         node.params[param.name] = e.target.checked;
       });
+
+    } else if (param.type === "choice") {
+      wrap.innerHTML = `<label>${param.label}</label>
+        <div class="seg">` + param.options.map((opt) =>
+          `<button type="button" class="${(value || param.default) === opt ? "on" : ""}"
+                   data-opt="${opt}">${CHOICE_LABELS[opt] || opt}</button>`).join("") +
+        `</div>`;
+      wrap.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          node.params[param.name] = btn.dataset.opt;
+          renderParams(); // params condicionais mudam junto
+        });
+      });
+
+    } else if (param.type === "md_file") {
+      const known = DATA_FILES.includes(value);
+      wrap.innerHTML = `<label>${param.label}</label>
+        <select>` +
+          (DATA_FILES.length ? "" : `<option value="">(nenhum .md em data/)</option>`) +
+          (value && !known ? `<option value="${value}" selected>${value} (não existe)</option>` : "") +
+          DATA_FILES.map((name) =>
+            `<option value="${name}" ${name === value ? "selected" : ""}>${name}</option>`
+          ).join("") +
+        `</select>`;
+      wrap.querySelector("select").addEventListener("change", (e) => {
+        node.params[param.name] = e.target.value;
+      });
+      if (!value && DATA_FILES.length) node.params[param.name] = DATA_FILES[0];
+
+    } else if (param.type === "textarea") {
+      wrap.innerHTML = `<label>${param.label}</label>
+        <textarea placeholder="Cole ou escreva o texto aqui…"></textarea>`;
+      const area = wrap.querySelector("textarea");
+      area.value = value || "";
+      area.addEventListener("input", (e) => {
+        node.params[param.name] = e.target.value;
+      });
+
     } else if (param.type === "pdf_list") {
-      wrap.innerHTML = `<label>${param.label}</label>` + SAMPLES.map((name) => `
-        <label class="check"><input type="checkbox" value="${name}"
-          ${(value || []).includes(name) ? "checked" : ""}/> ${name}</label>`).join("");
+      wrap.innerHTML = `<label>${param.label}</label>` + (SAMPLES.length
+        ? SAMPLES.map((name) => `
+            <label class="check"><input type="checkbox" value="${name}"
+              ${(value || []).includes(name) ? "checked" : ""}/> ${name}</label>`).join("")
+        : `<p class="hint">Nenhum PDF em samples/.</p>`);
       wrap.querySelectorAll("input").forEach((input) => {
         input.addEventListener("change", () => {
           node.params[param.name] = [...wrap.querySelectorAll("input:checked")]
             .map((i) => i.value);
         });
       });
+
     } else {
       wrap.innerHTML = `<label>${param.label}</label>
         <input type="number" ${param.type === "float" ? 'step="0.01"' : ""}

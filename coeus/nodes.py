@@ -27,9 +27,10 @@ class Port:
 @dataclass(frozen=True)
 class Param:
     name: str
-    type: str  # bool | int | float | pdf_list
+    type: str  # bool | int | float | pdf_list | choice | md_file | textarea
     label: str
     default: Any = None
+    options: tuple[str, ...] = ()  # só para type="choice"
 
 
 @dataclass
@@ -133,11 +134,22 @@ def _run_article(params: dict, inputs: dict, ctx: RunContext) -> dict[str, Any]:
     return {"text": result["text"]}
 
 
-def _run_article_file(params: dict, inputs: dict, ctx: RunContext) -> dict[str, Any]:
-    article_file = ctx.data_dir / "article.md"
-    if not article_file.exists():
-        raise FileNotFoundError("data/article.md não existe — gere um artigo antes")
-    return {"text": article_file.read_text(encoding="utf-8")}
+def _run_text_source(params: dict, inputs: dict, ctx: RunContext) -> dict[str, Any]:
+    if (params.get("source") or "file") == "text":
+        text = (params.get("text") or "").strip()
+        if not text:
+            raise ValueError(
+                "nó Texto está no modo 'texto' mas sem conteúdo — escreva o texto "
+                "nos parâmetros do nó"
+            )
+        return {"text": text}
+    name = params.get("file") or "article.md"
+    if "/" in name or "\\" in name or ".." in name:
+        raise ValueError(f"nome de arquivo inválido: {name}")
+    path = ctx.data_dir / name
+    if not path.exists():
+        raise FileNotFoundError(f"data/{name} não existe")
+    return {"text": path.read_text(encoding="utf-8")}
 
 
 def _run_review(params: dict, inputs: dict, ctx: RunContext) -> dict[str, Any]:
@@ -208,12 +220,18 @@ NODES: dict[str, NodeSpec] = {
             run=_run_article,
         ),
         NodeSpec(
-            type="article_file",
-            label="Artigo salvo",
-            description="Lê data/article.md como texto (ponto de partida para um "
-            "ciclo de revisão sem regenerar o artigo).",
-            outputs=(Port("text", "text", "artigo"),),
-            run=_run_article_file,
+            type="text_source",
+            label="Texto",
+            description="Fonte de texto: lê um arquivo .md de data/ (ex.: o artigo "
+            "salvo) ou usa um texto escrito direto no nó.",
+            params=(
+                Param("source", "choice", "Origem", default="file",
+                      options=("file", "text")),
+                Param("file", "md_file", "Arquivo de data/", default="article.md"),
+                Param("text", "textarea", "Texto", default=""),
+            ),
+            outputs=(Port("text", "text", "texto"),),
+            run=_run_text_source,
         ),
         NodeSpec(
             type="review",
