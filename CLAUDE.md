@@ -75,6 +75,11 @@ coeus/
   cabeçalhos de seção de corpos de PR/issue (`## Resumo`, `## Plano de teste`; nunca `## Summary`,
   `## Test plan` herdados de template). Identificadores de código, nomes de branch, labels e
   prefixos de conventional commit (`feat:`, `fix:`, `docs:`) continuam em inglês.
+- **Main sempre fresco:** todo trabalho novo nasce de um `origin/main` recém-buscado. Toda
+  sessão/worktree roda `git fetch origin` e faz merge (ou rebase) de `origin/main` **antes do
+  primeiro commit** — e atualiza de novo se o main andar durante o trabalho. O `coeus-reviewer`
+  verifica isso em todo PR: branch atrás do main recebe `[bloqueante]` pedindo atualização
+  antes de qualquer outra revisão.
 - **Tamanho de PR:** PR não trivial mira **~400 linhas** de diff (adições + remoções).
   Issue que claramente não cabe nesse alvo é **quebrada em issues menores antes** de
   começar a implementação, não no meio dela. O alvo é heurística, não teto rígido:
