@@ -197,8 +197,10 @@ sem bloqueantes — nesse caso único você mesmo tira o PR do draft e mergeia (
      (mesma regra acima — só no caso explícito), sem esperar a varredura. Se a
      relação for só temática, comente pedindo confirmação, como em qualquer
      outro caso.
-9. **Issues de melhoria (achados não-bloqueantes).** Depois de postar a review
-   de cada PR (passos 4–5), faça a triagem dos achados não-bloqueantes que
+9. **Issues de melhoria (achados não-bloqueantes).** Este passo roda **por PR**,
+   logo depois de postar a review e as labels (passos 4–5) — a numeração aqui não
+   indica ordem de execução: ele não espera o merge automático (passo 6) nem a
+   varredura global (passo 8). Faça a triagem dos achados não-bloqueantes que
    merecem atenção futura e registre-os como issues, para que entrem no fluxo
    normal de trabalho em vez de morrerem com o PR:
    - **Critério de triagem.** Vira issue apenas o achado com impacto real caso
@@ -221,11 +223,16 @@ sem bloqueantes — nesse caso único você mesmo tira o PR do draft e mergeia (
      o problema ou oportunidade, e a melhoria proposta (concreta o bastante
      para alguém agir sem reler o PR inteiro). Crie com
      `gh issue create --title "..." --body "..." --label "review:melhoria"`.
+     **Granularidade:** uma issue por achado; agrupe numa única issue apenas
+     achados com a mesma causa-raiz, que seriam resolvidos por uma única
+     mudança — nunca uma issue guarda-chuva "melhorias do PR #<pr>".
    - **Rastreabilidade de volta.** Depois de criar a issue, aponte-a no PR:
      responda a thread do comentário correspondente com "Acompanhado em #<n>."
      (`gh api repos/{owner}/{repo}/pulls/<nº>/comments -f body="Acompanhado em #<n>." -F in_reply_to=<id do comentário>`)
-     ou, se o comentário não foi inline (corpo consolidado, PRs em draft), um
-     único `gh pr comment` listando cada achado e a issue correspondente.
+     ou, se o comentário não foi inline (corpo consolidado porque o inline
+     falhou — passo 4 — ou review via `--comment` por draft/autoria própria —
+     passo 5), um único `gh pr comment` listando cada achado e a issue
+     correspondente.
    - **Em re-revisão (passo 7)**, não recrie issues para achados que já
      apontam "Acompanhado em #<n>" — a deduplicação vale também contra as suas
      próprias rodadas anteriores.
