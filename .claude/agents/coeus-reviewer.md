@@ -126,7 +126,13 @@ sem bloqueantes — nesse caso único você mesmo tira o PR do draft e mergeia (
         estado de draft. O comentário "Veredito: APROVARIA" (passo 5) + a label
         `review:aprovado` já são o atestado; não há approve formal possível.
      3. `gh pr merge <nº> --squash --delete-branch` — mergeia e remove a branch.
-     4. Se o merge falhar (conflito, checks pendentes, branch protection), reporte
+     4. Após o merge bem-sucedido, deixe o rastro explícito:
+        `gh pr comment <nº> --body "Merge automático executado pelo coeus-reviewer."`
+        (texto exato, sem variações). É esse marcador que o coeus-tech-writer usa
+        para rotular o cartão "Último merge" em `docs/fluxo-de-trabalho.html` —
+        o campo `mergedBy` não diferencia merge manual de automático, pois humano
+        e agente usam a mesma conta autenticada do `gh`.
+     5. Se o merge falhar (conflito, checks pendentes, branch protection), reporte
         o erro no relatório final e pare — não insista, não force, deixe para
         intervenção humana. O PR permanece fora do draft e aprovado (por label e
         comentário), só sem merge.
