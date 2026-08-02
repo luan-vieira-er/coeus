@@ -65,6 +65,11 @@ coeus/
 - Prompt do sistema é **congelado** (sem timestamps/UUIDs) para o caching implícito funcionar.
 - Testes: pytest. Testes que chamam a API de verdade são marcados `@pytest.mark.live` e rodam só com `pytest -m live`.
 - Idioma do usuário: português (pt-BR). Respostas e docs em português; código/identificadores em inglês.
+- Comunicação dos agentes (`.claude/agents/*.md`, os atuais e qualquer agente futuro): toda prosa
+  em **pt-BR** — comentários, relatórios, corpos de PR/issue e mensagens de commit —, inclusive os
+  cabeçalhos de seção de corpos de PR/issue (`## Resumo`, `## Plano de teste`; nunca `## Summary`,
+  `## Test plan` herdados de template). Identificadores de código, nomes de branch, labels e
+  prefixos de conventional commit (`feat:`, `fix:`, `docs:`) continuam em inglês.
 
 ## Documentação — responsabilidade do agente `coeus-tech-writer`
 
