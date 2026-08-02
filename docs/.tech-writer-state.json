@@ -1,16 +1,11 @@
 {
-  "last_commit": "7e2b6b34f14cbfbc3e6aa32e504a7b0fa2f4519a",
+  "last_commit": "0b976aa54bf4900c2191ba7206fd1a9bae5dbf5c",
   "last_run": "2026-08-02",
   "topics": {
-    "entrada-texto": {
-      "branch": "docs/entrada-texto",
-      "pr": 31,
-      "last_commit": "676bec421f5a68570ffb04e577b3fbf0c1a6ff9c"
-    },
-    "reviewer": {
-      "branch": "docs/reviewer",
-      "pr": 32,
-      "last_commit": "6bd3a36e2e3cbb0f0c6f2ac5c88b91b13a5d7c47"
+    "skills-recomendadas": {
+      "branch": "docs/skills-recomendadas",
+      "pr": 42,
+      "last_commit": "fa0a3758feabac6b02aef3efa0abba411ff9eb19"
     }
   }
 }
