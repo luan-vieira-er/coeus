@@ -1,9 +1,9 @@
 # Coeus — Plano de Implementação
 
 > Coeus (Céos), o titã grego da sabedoria e da inteligência inquisitiva.
-> Pipeline que lê PDFs página a página, extrai **premissas** estruturadas via Gemini API
-> sem perder o contexto do documento, e as visualiza como um grafo 3D de conexões.
-> As premissas serão usadas futuramente para derivar novas teorias.
+> Pipeline que lê documentos (PDF, .txt, .md) página a página, extrai **premissas**
+> estruturadas via Gemini API sem perder o contexto do documento, e as visualiza como um
+> grafo 3D de conexões. As premissas serão usadas futuramente para derivar novas teorias.
 
 ## Visão geral da arquitetura
 
@@ -254,12 +254,12 @@ Resumo:
 
 ```
 coeus/
-├── coeus/                 # pdf_reader, extractor, schemas, pipeline, graph, linker,
-│                          # writer, reviewer, fixer, library, nodes, flows, runner, cli
+├── coeus/                 # pdf_reader, text_reader, extractor, schemas, pipeline, graph,
+│                          # linker, writer, reviewer, fixer, library, nodes, flows, runner, cli
 ├── flows/                 # catálogo de fluxos embutidos (*.json)
 ├── viz/                   # index.html (biblioteca), graph.html (grafo 3D), flows.html (editor)
 ├── docs/PLAN.md           # este arquivo
-├── samples/               # PDFs do usuário para teste
+├── samples/               # documentos do usuário para teste (PDF, .txt, .md)
 ├── data/                  # saída do pipeline (gitignored)
 └── tests/
 ```

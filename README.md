@@ -1,10 +1,10 @@
 # Coeus
 
-**Coeus** (Céos, o titã grego da sabedoria) lê PDFs página a página, extrai **premissas**
-estruturadas via LLM — sem perder o contexto acumulado do documento —, cria pontes
-semânticas entre documentos e visualiza tudo como um grafo 3D de conexões. A partir das
-pontes mais fortes, também gera (e revisa) um artigo de síntese relacionando as obras.
-As etapas do pipeline podem ser combinadas livremente num **editor visual de fluxos**.
+**Coeus** (Céos, o titã grego da sabedoria) lê documentos (PDF, .txt, .md) página a página,
+extrai **premissas** estruturadas via LLM — sem perder o contexto acumulado do documento —,
+cria pontes semânticas entre documentos e visualiza tudo como um grafo 3D de conexões. A
+partir das pontes mais fortes, também gera (e revisa) um artigo de síntese relacionando as
+obras. As etapas do pipeline podem ser combinadas livremente num **editor visual de fluxos**.
 
 Plano detalhado, fases e critérios de aceite: [`docs/PLAN.md`](docs/PLAN.md) (arquitetura
 de flows/nós na Fase 9) e [`docs/PLAN_REORGANIZE.md`](docs/PLAN_REORGANIZE.md) (reorganização
@@ -15,6 +15,7 @@ em nós, etapa a etapa).
 ```
 PDF ──► [Leitor] ──► página é texto? ──sim──► texto extraído (PyMuPDF)
                      └──não (escaneada)──► página renderizada como imagem (visão do modelo)
+.txt/.md ──► [Leitor] ──► fatiado em blocos de ~3k caracteres (kind=text)
                                  │
                                  ▼
      [Extrator Gemini] ◄── contexto acumulado do documento (caching implícito)
@@ -46,12 +47,13 @@ pip install pytest            # para rodar os testes
 ```
 
 Copie `.env.example` para `.env` e preencha `GEMINI_API_KEY` (chave gratuita em
-https://aistudio.google.com/apikey). Coloque os PDFs a processar em `samples/`.
+https://aistudio.google.com/apikey). Coloque os documentos a processar (PDF, .txt ou .md)
+em `samples/`.
 
 ## Uso rápido
 
 ```bash
-python -m coeus extract samples/meu-arquivo.pdf   # extrai premissas de um PDF
+python -m coeus extract samples/meu-arquivo.pdf   # extrai premissas de um documento (PDF, .txt ou .md)
 python -m coeus graph                              # consolida data/*/premises.json em data/graph.json
 python -m coeus link                               # cria pontes semânticas entre documentos
 python -m coeus article                            # gera data/article.md a partir das pontes
@@ -72,7 +74,7 @@ Cada etapa do pipeline é um **nó** com entradas/saídas tipadas (`docs`, `link
 
 | Nó (`type`)   | Params                                                  | Entradas                        | Saídas         |
 |---------------|----------------------------------------------------------|----------------------------------|----------------|
-| `extract`     | `pdfs` (vazio = todos de `samples/`), `reprocess`        | —                                | `docs`         |
+| `extract`     | `pdfs` (vazio = todos de `samples/`: PDF, .txt, .md), `reprocess` | —                       | `docs`         |
 | `graph`       | —                                                         | `docs`                           | `graph`        |
 | `link`        | `threshold`, `top_k`                                     | `docs`                           | `links`        |
 | `article`     | `bridges`                                                 | `links`                          | `text`         |

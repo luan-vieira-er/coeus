@@ -1,9 +1,9 @@
 # Coeus — Extrator de Premissas de PDFs
 
-**Coeus** (Céos, o titã grego da sabedoria) — pipeline que lê PDFs página a página, extrai
-**premissas** estruturadas via LLM (sem perder o contexto acumulado do documento)
-e as visualiza como um grafo 3D de conexões. As premissas serão usadas futuramente para
-derivar novas teorias.
+**Coeus** (Céos, o titã grego da sabedoria) — pipeline que lê documentos (PDF, .txt, .md)
+página a página, extrai **premissas** estruturadas via LLM (sem perder o contexto
+acumulado do documento) e as visualiza como um grafo 3D de conexões. As premissas serão
+usadas futuramente para derivar novas teorias.
 
 Plano detalhado com fases e testes: `docs/PLAN.md`.
 
@@ -15,6 +15,10 @@ Plano detalhado com fases e testes: `docs/PLAN.md`.
   ou volta ao Claude — é uma linha de config se a qualidade pedir).
   Structured outputs via `response_schema` (SDK `google-genai`) + Pydantic.
 - **PDFs:** mistos — o pipeline detecta por página se há texto nativo (extração direta via PyMuPDF) ou se é escaneada (envia a página renderizada como imagem para a visão do modelo).
+- **Textos (.txt/.md):** aceitos como documentos de entrada além de PDF — o leitor fatia o
+  conteúdo em blocos de ~3k caracteres (por parágrafo), cada bloco virando uma "página"
+  `kind: text` no mesmo formato usado pelo leitor de PDF; pipeline, contexto acumulado e
+  storage não mudam.
 - **Stack:** Python 3.11+ (PyMuPDF, google-genai, pydantic, pytest).
 - **Storage:** JSON simples — um diretório por documento em `data/`, mais um `data/graph.json` global consolidado.
 - **Contexto:** contexto acumulado (running context) passado a cada página + **caching implícito**
@@ -35,6 +39,7 @@ coeus/
 │   ├── __main__.py        # entrypoint de `python -m coeus`
 │   ├── config.py          # PROJECT_ROOT, DATA_DIR, MODEL, load_env()
 │   ├── pdf_reader.py      # abre PDF, classifica página (texto|imagem), extrai conteúdo
+│   ├── text_reader.py     # fatia .txt/.md em blocos (~3k chars) como páginas kind=text
 │   ├── extractor.py       # chamada Gemini: página + contexto acumulado -> premissas
 │   ├── schemas.py         # modelos Pydantic (Premise, PageResult, DocumentContext)
 │   ├── pipeline.py        # orquestra: lê -> extrai -> acumula contexto -> salva
@@ -43,7 +48,7 @@ coeus/
 │   ├── writer.py          # artigo de síntese a partir das pontes (data/article.md)
 │   ├── reviewer.py        # parecer crítico do artigo (data/review.md)
 │   ├── fixer.py           # reescreve o artigo incorporando o parecer
-│   ├── library.py         # inventário da biblioteca (status dos docs, PDFs pendentes)
+│   ├── library.py         # inventário da biblioteca (status dos docs, documentos pendentes)
 │   ├── nodes.py           # etapas como nós: portas de entrada/saída tipadas + params
 │   ├── flows.py           # schema/validação de fluxos (DAG) + catálogo
 │   ├── runner.py          # executa um fluxo nó a nó (estado em data/runs/)
