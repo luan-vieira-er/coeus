@@ -19,8 +19,8 @@ de abrir o PR — a exigência é conhecida de antemão, não uma surpresa na re
 ## Evidência
 
 <!--
-OBRIGATÓRIA quando o diff toca código executável — `coeus/**/*.py`, `viz/**`
-ou `flows/*.json`.
+OBRIGATÓRIA quando o diff toca código executável — `coeus/**/*.py`,
+`scripts/**/*.py`, `viz/**` ou `flows/*.json`.
 
 ISENTOS: PRs só de documentação (`docs/`, `*.md`), só de testes (`tests/**`),
 só de comentários/docstrings, e `.claude/agents/*`.

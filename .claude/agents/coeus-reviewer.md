@@ -70,7 +70,8 @@ sem bloqueantes — nesse caso único você mesmo tira o PR do draft e mergeia (
      chamam API real estão marcados `@pytest.mark.live`? E, principalmente: o PR
      traz **evidência de execução**?
      - **Quando exigir.** O gate dispara quando o diff toca código executável:
-       `coeus/**/*.py`, `viz/**` (HTML/JS com lógica) ou `flows/*.json`. São
+       `coeus/**/*.py`, `scripts/**/*.py`, `viz/**` (HTML/JS com lógica) ou
+       `flows/*.json`. São
        **isentos** PRs só de documentação (`docs/`, `*.md`), só de testes
        (`tests/**`), só de comentários/docstrings, e os que mexem apenas em
        `.claude/agents/*`. Regra por caminho, não por juízo — o autor precisa
