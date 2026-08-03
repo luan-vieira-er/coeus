@@ -79,8 +79,9 @@ com rastreabilidade (branch + PR revisável).
   repositório (conversas, e-mails) precisam ser registradas por quem as tomou — o
   agente não tem como conhecê-las.
 - PRs do agente nascem em **draft**; o próprio `coeus-tech-writer` os promove a
-  **ready** ao final de uma execução seguinte, quando nenhum PR de código aberto
-  toca a mesma área (enquanto isso, seguem em draft). Uma vez fora do draft, a
+  **ready** ao final da execução (a mesma que cria/atualiza o PR, ou uma execução
+  seguinte), quando nenhum PR de código aberto toca a mesma área (enquanto isso,
+  seguem em draft). Uma vez fora do draft, a
   revisão é do `coeus-reviewer` — sem `[bloqueante]`, ele mesmo tira do draft (se
   ainda não estiver) e mergeia (squash + delete branch); com `[bloqueante]`, fica
   para o `coeus-tech-writer` corrigir na próxima rodada. A revisão humana continua

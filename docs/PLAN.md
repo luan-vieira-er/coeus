@@ -240,7 +240,8 @@ Rodar os dois agentes automaticamente, sem disparo manual:
   receberam commits novos), aplicando as labels `review:aprovado`/`review:bloqueado`;
   também cruza issues abertas com PRs mergeados, fechando as resolvidas por referência
   explícita, e abre issue (label `review:melhoria`) para achados não-bloqueantes com
-  impacto real. Sem PR novo/alterado, encerra sem postar nada.
+  impacto real. Sem PR novo/alterado, pula a etapa de review mas ainda roda a
+  varredura de issues (passo 9).
 - **Mecanismo:** a definir — candidatos: agendador do Claude Code (cron de sessões
   headless), Task Scheduler do Windows chamando `claude -p`, ou GitHub Actions com
   schedule. Requisitos: `gh` autenticado no ambiente de execução e execuções
