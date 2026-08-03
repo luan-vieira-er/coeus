@@ -1,4 +1,4 @@
-"""CLI do Coeus: extract | graph | link | article | review | fix | flow | serve."""
+"""CLI do Coeus: extract | graph | link | article | review | fix | flow | issues | serve."""
 
 from __future__ import annotations
 
@@ -230,6 +230,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_flow.add_argument("--list", action="store_true", help="lista o catálogo e sai")
 
+    p_issues = sub.add_parser(
+        "issues", help="Grafo de dependências das issues: quais estão desbloqueadas agora"
+    )
+    p_issues.add_argument("--repo", help="OWNER/NAME (padrão: repo do diretório atual)")
+    p_issues.add_argument("--json", action="store_true", help="saída em JSON")
+
     p_serve = sub.add_parser("serve", help="Serve a visualização 3D localmente")
     p_serve.add_argument("--port", type=int, default=8347)
 
@@ -335,6 +341,23 @@ def main(argv: list[str] | None = None) -> int:
         ok = state["status"] == "done"
         print(f"{'OK' if ok else 'ERRO'}: estado salvo em data/runs/{state['run_id']}.json")
         return 0 if ok else 1
+
+    if args.command == "issues":
+        from .issue_graph import build_graph, fetch_issues, format_report
+
+        try:
+            raw = fetch_issues(repo=args.repo)
+        except FileNotFoundError:
+            print("ERRO: `gh` não encontrado no PATH — instale o GitHub CLI.")
+            return 1
+        except (RuntimeError, json.JSONDecodeError) as exc:
+            print(f"ERRO ao consultar as issues: {exc}")
+            return 1
+
+        graph = build_graph(raw)
+        print(json.dumps(graph.to_dict(), ensure_ascii=False, indent=2)
+              if args.json else format_report(graph))
+        return 1 if graph.problems else 0  # ciclo/órfã derrubam o comando (serve de gate)
 
     if args.command == "serve":
         url = f"http://localhost:{args.port}/viz/"
