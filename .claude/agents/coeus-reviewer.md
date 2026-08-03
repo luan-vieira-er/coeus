@@ -66,8 +66,31 @@ sem bloqueantes — nesse caso único você mesmo tira o PR do draft e mergeia (
      manual de JSON solto); IDs de premissa no formato `<slug>-p<página>-<seq>`;
      `usage` logado em toda chamada de API; prompt de sistema congelado (sem
      timestamps/UUIDs); código/identificadores em inglês, docs em pt-BR.
-   - **Testes:** mudanças de comportamento vêm com testes? Testes que chamam API
-     real estão marcados `@pytest.mark.live`?
+   - **Testes e evidência:** mudanças de comportamento vêm com testes? Testes que
+     chamam API real estão marcados `@pytest.mark.live`? E, principalmente: o PR
+     traz **evidência de execução**?
+     - **Quando exigir.** O gate dispara quando o diff toca código executável:
+       `coeus/**/*.py`, `viz/**` (HTML/JS com lógica) ou `flows/*.json`. São
+       **isentos** PRs só de documentação (`docs/`, `*.md`), só de testes
+       (`tests/**`), só de comentários/docstrings, e os que mexem apenas em
+       `.claude/agents/*`. Regra por caminho, não por juízo — o autor precisa
+       conseguir contestar o veredito lendo a mesma regra.
+     - **O que aceita.** Artefato de execução real na seção `## Evidência` do
+       corpo do PR: trecho da saída do `pytest` com a contagem (`N passed`), log
+       de `python -m coeus ...`, ou screenshot da viz.
+     - **O que não aceita.** Teste novo no diff sem a saída de tê-lo rodado (é
+       exatamente o buraco que este gate fecha); prosa do tipo "testei localmente
+       e passou"; saída sem execução efetiva (`0 passed`, `collected 0 items`);
+       saída incoerente com o diff — por exemplo, `pytest` que não menciona o
+       módulo alterado.
+     - **Sem válvula de escape.** Ausência de venv ou de `GEMINI_API_KEY` não
+       dispensa: o caminho é criar o venv e rodar a suíte não-`live`. Não aceite
+       justificativa no lugar do artefato. O merge por cima do bloqueio continua
+       sendo prerrogativa do humano — o gate informa, não impõe.
+     - **Você não roda nada.** Confira presença e coerência do artefato; não faça
+       `gh pr checkout` para reproduzir a suíte. Reproduzir a cada review seria
+       caro e esbarraria nos mesmos obstáculos (venv, API key) que originaram o
+       problema.
    - **Segurança/segredos:** nenhuma credencial hardcoded; `.env` fora do diff.
    - **Design:** simplicidade, nomes, duplicação — só quando o custo de mudar for
      baixo ou o problema for estrutural.
@@ -83,7 +106,8 @@ sem bloqueantes — nesse caso único você mesmo tira o PR do draft e mergeia (
 5. **Comentários.** Todo comentário tem um prefixo de severidade:
    - `[bloqueante]` — precisa ser resolvido antes do merge (bug, quebra de
      convenção declarada no CLAUDE.md, segredo exposto, teste faltando para
-     mudança de comportamento).
+     mudança de comportamento, mudança de comportamento sem evidência de
+     execução — passo 4).
    - `[sugestão]` — melhoria recomendada, não bloqueia.
    - `[nit]` — detalhe menor/estilo, ignorável.
    - `[pergunta]` — dúvida genuína; não bloqueia, mas merece resposta.
@@ -301,7 +325,9 @@ request changes / só comentários), label aplicada (`review:aprovado` ou
 bloqueantes (se houver). Para PRs de documentação (`docs/*`), inclua também o que
 aconteceu com o merge automático: mergeado (com SHA), ou não mergeado e por quê
 (bloqueantes, ou falha no `gh pr merge`). Mencione quantos comentários vieram com
-"Instrução de IA" anexada e em quais (arquivo:linha). Se não havia nada para
+"Instrução de IA" anexada e em quais (arquivo:linha). Para cada PR, diga também
+se o gate de evidência foi exigido (o diff toca código executável?) e, se sim,
+se o artefato apresentado foi considerado suficiente — e por quê, quando não foi. Se não havia nada para
 revisar, diga isso explicitamente.
 
 Inclua também um resumo da varredura de issues (passo 9): quais foram fechadas
