@@ -60,12 +60,13 @@ python -m coeus article                            # gera data/article.md a part
 python -m coeus review                              # gera data/review.md (parecer crítico)
 python -m coeus fix                                 # reescreve data/article.md incorporando o parecer
 python -m coeus flow pipeline-completo              # roda um fluxo do catálogo de ponta a ponta
+python -m coeus issues                              # issues do GitHub desbloqueadas agora (via `gh`)
 python -m coeus serve                               # abre a visualização local (porta 8347)
 ```
 
 `python -m coeus flow --list` lista o catálogo de fluxos disponíveis. `python -m coeus <comando> -h`
 mostra as opções de cada comando (ex.: `extract --slug`, `link --threshold/--top-k`,
-`article --bridges`).
+`article --bridges`, `issues --repo/--json`).
 
 ## Fluxos (nós e editor visual)
 
@@ -122,6 +123,9 @@ cenários de teste, dependências (`blockedBy: #N`) e rollout. Quem pega a issue
 precisar perguntar nada para começar. Regras de higiene embutidas no template: teste anda
 junto com a entrega (nunca uma issue só de testes), mudança de schema anda junto com a
 migração, nada de issue "foundation" (toda issue entrega comportamento observável).
+`python -m coeus issues` monta o grafo de dependências a partir do `blockedBy` (campo do
+corpo + relação nativa do GitHub + sub-issues abertas de épicos) e responde quais issues
+estão desbloqueadas agora.
 
 **2. Main sempre fresco.** Todo trabalho novo nasce de um `origin/main` recém-buscado.
 No início da sessão — e de novo antes do primeiro commit, se o main andou:
