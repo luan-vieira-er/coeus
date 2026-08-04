@@ -1,11 +1,16 @@
 {
-  "last_commit": "8d6a5791b82e3e3c13dd58d6164e61f15c8225b0",
-  "last_run": "2026-08-02",
+  "last_commit": "9903e0af8cac4f1c4c63a3c4244da515ac09ac7f",
+  "last_run": "2026-08-03",
   "topics": {
     "agentes": {
       "branch": "docs/agentes",
       "pr": 45,
-      "last_commit": "50ee9e4a52da08b2a723f59e3338a073bc7dfa32"
+      "last_commit": "1e3db2b076423337419a743f9d3b4837790a1775"
+    },
+    "issues": {
+      "branch": "docs/issues",
+      "pr": 49,
+      "last_commit": "8a0fb7102cf19212547967d7221e5126a30dd7ee"
     }
   }
 }
