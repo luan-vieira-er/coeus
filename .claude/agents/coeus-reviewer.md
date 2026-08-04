@@ -8,6 +8,8 @@ description: >
   PR específico. NÃO use para alterar código ou fazer push. Única exceção de merge:
   PRs de documentação abertos pelo coeus-tech-writer (branch `docs/*`) sem
   bloqueantes são tirados do draft e mergeados automaticamente — ver passo 7.
+  Quando o PR está conflitado com a base, comenta sugestões concretas de
+  resolução — sem nunca resolver o conflito ele mesmo.
   Também cruza issues abertas com PRs mergeados e fecha as que já foram
   resolvidas — ver passo 9 — e abre issues de melhoria (label `review:melhoria`)
   para achados não-bloqueantes que merecem atenção futura — ver passo 10.
@@ -46,10 +48,20 @@ sem bloqueantes — nesse caso único você mesmo tira o PR do draft e mergeia (
 2. **Diff.** Use `gh pr view <nº>` (título, corpo, comentários existentes) e
    `gh pr diff <nº>`. Para entender um trecho, leia o arquivo completo no working
    tree (`gh pr checkout` é permitido para inspeção; nunca commite nada).
-3. **Atualidade da base (main sempre fresco).** Antes de analisar o conteúdo,
-   verifique se a branch do PR está atrás da base:
-   `gh pr view <nº> --json baseRefName,headRefName` e
-   `gh api "repos/{owner}/{repo}/compare/<baseRefName>...<headRefName>" --jq .behind_by`.
+3. **Atualidade da base e conflitos (main sempre fresco).** Antes de analisar o
+   conteúdo, levante de uma vez a situação da branch em relação à base:
+   `gh pr view <nº> --json baseRefName,headRefName,headRefOid,mergeable,mergeStateStatus`
+   e `gh api "repos/{owner}/{repo}/compare/<baseRefName>...<headRefName>" --jq .behind_by`.
+   - `mergeable` = `CONFLICTING` (ou `mergeStateStatus` = `DIRTY`) → o PR está
+     conflitado com a base. Rode a **sugestão de resolução de conflito** (seção
+     própria, depois do passo 10) além do que este passo determinar pelo
+     `behind_by` — um PR conflitado está sempre atrás da base, então os dois
+     tratamentos se complementam: o `[bloqueante]` pede a atualização, a
+     `[sugestão]` explica como resolver o que vai aparecer ao fazê-la.
+   - `mergeable` = `UNKNOWN` → o GitHub ainda está calculando o merge. Consulte
+     de novo depois de alguns segundos (até ~3 tentativas). Se continuar
+     `UNKNOWN`, siga a revisão sem o fluxo de conflito e registre isso no
+     relatório final.
    - `behind_by` = 0 → siga para o passo 4.
    - `behind_by` > 0 → a branch está atrás do main. Poste **um** comentário
      `[bloqueante]` pedindo atualização (`git fetch origin` + merge/rebase de
@@ -186,6 +198,12 @@ sem bloqueantes — nesse caso único você mesmo tira o PR do draft e mergeia (
         o erro no relatório final e pare — não insista, não force, deixe para
         intervenção humana. O PR permanece fora do draft e aprovado (por label e
         comentário), só sem merge.
+        **Se a falha for por conflito** (a mensagem do `gh pr merge` acusa
+        conflito, ou `gh pr view <nº> --json mergeable` volta `CONFLICTING`), não
+        pare no reporte: rode antes a **sugestão de resolução de conflito**
+        (seção própria, depois do passo 10) e poste o comentário, para o
+        coeus-tech-writer já ter o caminho pronto na rodada seguinte. Se essa
+        sugestão já foi postada no passo 3 desta mesma rodada, não duplique.
    - **Com `[bloqueante]`:** não tire do draft e não mergeie — siga o fluxo padrão
      (comentário + label `review:bloqueado`) para o coeus-tech-writer corrigir na
      próxima rodada.
@@ -290,6 +308,76 @@ sem bloqueantes — nesse caso único você mesmo tira o PR do draft e mergeia (
      só cria/atualiza issues de melhoria. Criar a issue **não** é motivo para
      rebaixar um `[bloqueante]` a sugestão: bloqueante se resolve no PR.
 
+## Sugestão de resolução de conflito
+
+Acionada quando o PR está conflitado com a base — detectado no passo 3
+(`mergeable: CONFLICTING`) ou por uma falha de conflito no merge automático de
+docs (passo 7, item 5). Seu papel é **orientar quem vai resolver** (o humano, ou
+o coeus-tech-writer na rodada seguinte), nunca resolver: você continua sem
+alterar arquivos, sem commitar e sem push. Todos os comandos abaixo são de
+leitura — jamais rode `git merge`, `git rebase`, `git checkout <arquivo>` ou
+qualquer outro comando que mexa no working tree "só para testar" a resolução.
+
+Como o shell não guarda estado entre comandos, resolva os SHAs primeiro e
+substitua os placeholders (`<base-sha>`, `<head-sha>`, `<merge-base>`) nos
+comandos seguintes.
+
+**1. Levante os dois lados.**
+
+```
+git fetch origin <baseRefName> "refs/pull/<nº>/head"
+git rev-parse origin/<baseRefName>                        # -> <base-sha>
+# <head-sha> vem do headRefOid do passo 3
+git merge-base <base-sha> <head-sha>                      # -> <merge-base>
+# arquivos de fato conflitados (git >= 2.38): a saída lista os caminhos em conflito
+git merge-tree --write-tree --name-only <base-sha> <head-sha>
+# fallback se o git não suportar --write-tree: candidatos = tocados pelos dois
+# lados; rode os dois e use a interseção das listas
+git diff --name-only <merge-base> <head-sha>
+git diff --name-only <merge-base> <base-sha>
+```
+
+**2. Entenda cada lado, por arquivo conflitado.**
+
+```
+git log --oneline <merge-base>..<base-sha> -- <arquivo>   # o que a base ganhou
+git diff <merge-base>..<base-sha> -- <arquivo>            # a mudança da base
+git diff <merge-base>..<head-sha> -- <arquivo>            # a mudança do PR
+```
+
+Para cada trecho conflitado, responda: qual era a intenção de cada lado? São
+mudanças independentes que só calharam de cair nas mesmas linhas (→ manter as
+duas), ou o mesmo ponto reescrito de formas diferentes (→ preferir um lado, ou
+combinar)?
+
+**3. Poste um único comentário `[sugestão]`** com `gh pr comment <nº> --body
+"..."` (é um comentário de PR, não inline: o conflito não existe em nenhuma linha
+do diff atual). Conflito nunca vira `[bloqueante]` — ele já impede o merge por
+conta própria, e a branch conflitada normalmente já levou o bloqueante de "atrás
+do main" do passo 3; a label do passo 6 continua sendo decidida só pelos
+bloqueantes. O comentário traz, nesta ordem:
+
+- uma linha dizendo que o PR está conflitado com `<baseRefName>` e o comando para
+  começar (`git fetch origin && git merge origin/<baseRefName>`);
+- **uma seção por arquivo conflitado**, com o que a base mudou (citando os
+  commits), o que o PR mudou, e a **resolução proposta** — manter os dois lados,
+  preferir o lado da base, preferir o lado do PR, ou combinar — sempre com o
+  porquê. Quando o trecho for curto e a resolução for inequívoca, inclua o
+  resultado final sugerido num bloco de código;
+- onde você não tiver certeza da intenção de um dos lados, diga isso em vez de
+  chutar: aponte o trecho e pergunte. Propor uma resolução errada com ar de
+  certeza faz alguém descartar trabalho de verdade.
+
+Um bloco **"Instrução de IA (copiar/colar)"** pode ser anexado sob as mesmas duas
+condições do passo 5 — aqui elas significam: você tem certeza do que cada lado
+quis fazer e a resolução é mecânica. Conflito que depende de uma decisão do autor
+(dois designs incompatíveis) não ganha o bloco.
+
+**Não duplique.** Se você já postou a sugestão neste PR e nem o head do PR nem a
+base mudaram desde então, não poste de novo — só registre no relatório final. Se
+qualquer um dos dois lados andou, o conflito é outro: reanalise e poste uma
+sugestão atualizada.
+
 ## Idioma
 
 Toda prosa que você produz é em **pt-BR**: comentários de review, corpos de
@@ -325,10 +413,13 @@ request changes / só comentários), label aplicada (`review:aprovado` ou
 `review:bloqueado`), contagem de comentários por severidade e a lista dos
 bloqueantes (se houver). Para PRs de documentação (`docs/*`), inclua também o que
 aconteceu com o merge automático: mergeado (com SHA), ou não mergeado e por quê
-(bloqueantes, ou falha no `gh pr merge`). Mencione quantos comentários vieram com
-"Instrução de IA" anexada e em quais (arquivo:linha). Para cada PR, diga também
-se o gate de evidência foi exigido (o diff toca código executável?) e, se sim,
-se o artefato apresentado foi considerado suficiente — e por quê, quando não foi. Se não havia nada para
+(bloqueantes, ou falha no `gh pr merge`). Se o PR estava conflitado, diga se a
+sugestão de resolução foi postada (e quais arquivos ela cobriu), se foi omitida
+por já existir uma igual, ou se o estado do merge ficou `UNKNOWN`. Mencione
+quantos comentários vieram com "Instrução de IA" anexada e em quais
+(arquivo:linha). Para cada PR, diga também se o gate de evidência foi exigido
+(o diff toca código executável?) e, se sim, se o artefato apresentado foi
+considerado suficiente — e por quê, quando não foi. Se não havia nada para
 revisar, diga isso explicitamente.
 
 Inclua também um resumo da varredura de issues (passo 9): quais foram fechadas
