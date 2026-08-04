@@ -247,7 +247,7 @@
   </nav>
 
   <header class="hero">
-    <p class="eyebrow">Coeus · documentação viva <span class="tag" id="last-sync">sincronizado em 2026-08-02</span></p>
+    <p class="eyebrow">Coeus · documentação viva <span class="tag" id="last-sync">sincronizado em 2026-08-03</span></p>
     <h1 class="title">Fluxo de trabalho do repositório</h1>
     <p class="lede">
       Como sessões de implementação, dois agentes automatizados e uma decisão humana
@@ -361,6 +361,19 @@
               </div>
             </dd>
 
+            <dt>Gate de evidência</dt>
+            <dd>mudança de comportamento em <code>coeus/**</code>, <code>scripts/**</code>,
+            <code>viz/**</code> ou <code>flows/*.json</code> sem o artefato de execução real
+            na seção <code>## Evidência</code> do <a href="../.github/pull_request_template.md">template de PR</a>
+            é <code>[bloqueante]</code>; o agente confere presença/coerência, nunca roda a
+            suíte ele mesmo</dd>
+
+            <dt>Conflito com a base</dt>
+            <dd>PR com <code>mergeable: CONFLICTING</code> recebe um comentário
+            <code>[sugestão]</code> por arquivo conflitado — nunca <code>[bloqueante]</code>,
+            já que o conflito já impede o merge por si só; o agente só orienta a resolução,
+            nunca a aplica</dd>
+
             <dt>Exceção de merge</dt>
             <dd>PRs de branch <code>docs/*</code> sem <code>[bloqueante]</code>: sai do draft e
             mergeia sozinho (squash + apaga a branch); também fecha issues abertas com
@@ -429,8 +442,8 @@
       <div class="last-merge">
         <p class="label">Último merge no repositório:</p>
         <dl class="merge-meta">
-          <div><dt>PR</dt><dd>#41 — docs(fluxo): documenta o fluxo de trabalho vigente no README (épico #16)</dd></div>
-          <div><dt>Quando</dt><dd>2026-08-02 23:23 UTC</dd></div>
+          <div><dt>PR</dt><dd>#47 — feat: gate de evidencia para mudanca de comportamento</dd></div>
+          <div><dt>Quando</dt><dd>2026-08-04 01:32 UTC</dd></div>
           <div><dt>Por / fluxo</dt><dd>luan-vieira-er (merge manual)</dd></div>
         </dl>
       </div>

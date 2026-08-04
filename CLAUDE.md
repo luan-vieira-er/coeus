@@ -86,6 +86,14 @@ coeus/
   volume mecânico/gerado (lockfiles, dados em `data/`, renomeações em massa) não conta
   na prática. PRs muito acima do alvo recebem `[sugestão]` do coeus-reviewer pedindo
   quebra — sugestão, nunca bloqueio.
+- **Gate de evidência:** PR que toca código executável (`coeus/**/*.py`,
+  `scripts/**/*.py`, `viz/**`, `flows/*.json`) preenche a seção `## Evidência` do
+  [template de PR](.github/pull_request_template.md) com o artefato de uma execução
+  real — saída do `pytest` com a contagem (`N passed`), log de `python -m coeus ...`
+  ou screenshot da viz. Prosa sem execução ("testei localmente") não conta, nem teste
+  novo sem a saída de tê-lo rodado. Isento: PR só de documentação, só de testes, só de
+  comentários/docstrings, ou que só toca `.claude/agents/*`. Falta de venv/`GEMINI_API_KEY`
+  não dispensa a evidência — o caminho é criar o venv e rodar a suíte não-`live`.
 
 ## Documentação — responsabilidade do agente `coeus-tech-writer`
 
@@ -132,5 +140,13 @@ mudanças. Ele nunca altera código e nunca faz push.
   convenção do `CLAUDE.md`) com correção conhecida e sem depender de decisão do autor
   podem vir com um bloco extra "Instrução de IA (copiar/colar)" — prompt pronto para
   colar numa sessão de implementação do Claude Code.
+- Mudança de comportamento sem o artefato de evidência exigido (ver "Gate de
+  evidência" nas convenções acima) é `[bloqueante]`; o agente confere presença e
+  coerência do artefato, mas nunca roda a suíte ele mesmo para reproduzir.
+- PR conflitado com a base (`mergeable: CONFLICTING`) recebe um comentário `[sugestão]`
+  por arquivo conflitado, explicando o que cada lado mudou desde o merge-base e propondo
+  a resolução — nunca `[bloqueante]`, já que o conflito bloqueia o merge por si só; o
+  agente só orienta, nunca resolve o conflito (sem tocar no working tree). Mesmo fluxo
+  cobre a falha por conflito no merge automático de docs do passo 7.
 - Ambos os agentes (`coeus-tech-writer` e `coeus-reviewer`) têm agendamento automático
   planejado — ver Fase 10 em `docs/PLAN.md`.
