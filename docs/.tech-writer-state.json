@@ -1,11 +1,16 @@
 {
-  "last_commit": "0b976aa54bf4900c2191ba7206fd1a9bae5dbf5c",
-  "last_run": "2026-08-02",
+  "last_commit": "9903e0af8cac4f1c4c63a3c4244da515ac09ac7f",
+  "last_run": "2026-08-03",
   "topics": {
-    "skills-recomendadas": {
-      "branch": "docs/skills-recomendadas",
-      "pr": 42,
-      "last_commit": "fa0a3758feabac6b02aef3efa0abba411ff9eb19"
+    "agentes": {
+      "branch": "docs/agentes",
+      "pr": 45,
+      "last_commit": "1e3db2b076423337419a743f9d3b4837790a1775"
+    },
+    "issues": {
+      "branch": "docs/issues",
+      "pr": 49,
+      "last_commit": "8a0fb7102cf19212547967d7221e5126a30dd7ee"
     }
   }
 }

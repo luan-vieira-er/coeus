@@ -233,12 +233,15 @@ Rodar os dois agentes automaticamente, sem disparo manual:
 
 - **Periodicidade (igual para os dois):** a cada **30 minutos**, das **09:00 às 18:00**.
 - **coeus-tech-writer:** verifica o delta de commits desde a última execução e
-  sincroniza a documentação (branches `docs/*` + PRs em draft). Sem delta, só
-  atualiza o estado e encerra.
+  sincroniza a documentação (branches `docs/<assunto>` + PRs em draft, promovidos a
+  ready pelo próprio agente quando nenhum PR de código aberto toca a área). Sem
+  delta, só atualiza o estado e encerra.
 - **coeus-reviewer:** varre os PRs abertos e revisa os que ainda não revisou (ou que
   receberam commits novos), aplicando as labels `review:aprovado`/`review:bloqueado`;
   também cruza issues abertas com PRs mergeados, fechando as resolvidas por referência
-  explícita. Sem PR novo/alterado, encerra sem postar nada.
+  explícita, e abre issue (label `review:melhoria`) para achados não-bloqueantes com
+  impacto real. Sem PR novo/alterado, pula a etapa de review mas ainda roda a
+  varredura de issues (passo 9).
 - **Mecanismo:** a definir — candidatos: agendador do Claude Code (cron de sessões
   headless), Task Scheduler do Windows chamando `claude -p`, ou GitHub Actions com
   schedule. Requisitos: `gh` autenticado no ambiente de execução e execuções

@@ -140,6 +140,14 @@ a implementação, encadeadas via `blockedBy`. O alvo é heurística, não teto:
 mecânico (lockfiles, dados em `data/`, renomeações em massa) não conta. PR muito acima do
 alvo recebe `[sugestão]` pedindo quebra — nunca bloqueio.
 
+**4. Evidência de execução no PR.** PR que toca código executável (`coeus/**/*.py`,
+`scripts/**/*.py`, `viz/**`, `flows/*.json`) preenche a seção `## Evidência` do
+[template de PR](.github/pull_request_template.md) com o artefato de uma execução real
+(saída do `pytest` com a contagem, log de `python -m coeus ...`, ou screenshot da viz) —
+prosa sem execução não conta. Isento: PR só de documentação, testes, comentários/docstrings,
+ou que só toca `.claude/agents/*`. Sem venv ou `GEMINI_API_KEY`? O caminho é criar o venv e
+rodar a suíte não-`live`, não pular a evidência.
+
 **Agentes.** A revisão de PRs é do [`coeus-reviewer`](.claude/agents/coeus-reviewer.md),
 que comenta por severidade (`[bloqueante]`/`[sugestão]`/`[nit]`/`[pergunta]`) e conclui com
 a label `review:aprovado` ou `review:bloqueado` — o merge é etapa humana, exceto em PRs de

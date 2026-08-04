@@ -247,7 +247,7 @@
   </nav>
 
   <header class="hero">
-    <p class="eyebrow">Coeus · documentação viva <span class="tag" id="last-sync">sincronizado em 2026-08-02</span></p>
+    <p class="eyebrow">Coeus · documentação viva <span class="tag" id="last-sync">sincronizado em 2026-08-03</span></p>
     <h1 class="title">Fluxo de trabalho do repositório</h1>
     <p class="lede">
       Como sessões de implementação, dois agentes automatizados e uma decisão humana
@@ -287,11 +287,12 @@
         </div>
         <div class="step-panel" data-panel="4">
           <h3>Decisão humana</h3>
-          <p>PRs de documentação (branch <code>docs/*</code>) sem <code>[bloqueante]</code> são
-          tirados do draft e mergeados pelo próprio <code>coeus-reviewer</code> (squash + apaga a
-          branch). Para qualquer outra branch, o merge continua manual — as labels de veredito
-          (<code>review:aprovado</code> / <code>review:bloqueado</code>) orientam a decisão, mas
-          não a substituem.</p>
+          <p>PRs de documentação (branch <code>docs/*</code>) já saem do draft sozinhos — o
+          próprio <code>coeus-tech-writer</code> promove a <strong>ready</strong> quando nenhum
+          PR de código aberto toca a área — e, sem <code>[bloqueante]</code>, são mergeados pelo
+          <code>coeus-reviewer</code> (squash + apaga a branch). Para qualquer outra branch, o
+          merge continua manual — as labels de veredito (<code>review:aprovado</code> /
+          <code>review:bloqueado</code>) orientam a decisão, mas não a substituem.</p>
         </div>
       </div>
     </section>
@@ -325,6 +326,11 @@
             <dt>Entrega</dt>
             <dd>uma branch <code>docs/&lt;assunto&gt;</code> por tema, PR em <strong>draft</strong> — nunca commita direto na main</dd>
 
+            <dt>Promoção a ready</dt>
+            <dd>ao final de cada execução, promove (<code>gh pr ready</code>) todo PR de docs
+            em draft cuja área não seja tocada por nenhum PR de código aberto; senão, mantém
+            em draft</dd>
+
             <dt>Regra de ouro</dt>
             <dd>nada de fatos inventados: apenas o que o código ou o histórico do git comprovam</dd>
           </dl>
@@ -355,11 +361,29 @@
               </div>
             </dd>
 
+            <dt>Gate de evidência</dt>
+            <dd>mudança de comportamento em <code>coeus/**</code>, <code>scripts/**</code>,
+            <code>viz/**</code> ou <code>flows/*.json</code> sem o artefato de execução real
+            na seção <code>## Evidência</code> do <a href="../.github/pull_request_template.md">template de PR</a>
+            é <code>[bloqueante]</code>; o agente confere presença/coerência, nunca roda a
+            suíte ele mesmo</dd>
+
+            <dt>Conflito com a base</dt>
+            <dd>PR com <code>mergeable: CONFLICTING</code> recebe um comentário
+            <code>[sugestão]</code> por arquivo conflitado — nunca <code>[bloqueante]</code>,
+            já que o conflito já impede o merge por si só; o agente só orienta a resolução,
+            nunca a aplica</dd>
+
             <dt>Exceção de merge</dt>
             <dd>PRs de branch <code>docs/*</code> sem <code>[bloqueante]</code>: sai do draft e
             mergeia sozinho (squash + apaga a branch); também fecha issues abertas com
             referência explícita (<code>closes</code>/<code>fixes</code>) resolvidas por PRs
             mergeados</dd>
+
+            <dt>Issues de melhoria</dt>
+            <dd>achados não-bloqueantes com impacto real viram issue com a label
+            <code>review:melhoria</code> (dedupe contra issues abertas, referencia o PR de
+            origem); <code>[nit]</code>/<code>[pergunta]</code> não geram issue</dd>
 
             <dt class="never">Nunca faz</dt>
             <dd class="never">edita código ou faz push; para qualquer branch que não seja
@@ -418,8 +442,8 @@
       <div class="last-merge">
         <p class="label">Último merge no repositório:</p>
         <dl class="merge-meta">
-          <div><dt>PR</dt><dd>#35 — feat: template de issue executável (.github/ISSUE_TEMPLATE)</dd></div>
-          <div><dt>Quando</dt><dd>2026-08-02 20:42 UTC</dd></div>
+          <div><dt>PR</dt><dd>#47 — feat: gate de evidencia para mudanca de comportamento</dd></div>
+          <div><dt>Quando</dt><dd>2026-08-04 01:32 UTC</dd></div>
           <div><dt>Por / fluxo</dt><dd>luan-vieira-er (merge manual)</dd></div>
         </dl>
       </div>
