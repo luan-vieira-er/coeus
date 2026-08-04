@@ -258,7 +258,8 @@ Resumo:
 ```
 coeus/
 ├── coeus/                 # pdf_reader, text_reader, extractor, schemas, pipeline, graph,
-│                          # linker, writer, reviewer, fixer, library, nodes, flows, runner, cli
+│                          # linker, writer, reviewer, fixer, library, nodes, flows, runner,
+│                          # issue_graph, cli
 ├── flows/                 # catálogo de fluxos embutidos (*.json)
 ├── viz/                   # index.html (biblioteca), graph.html (grafo 3D), flows.html (editor)
 ├── docs/PLAN.md           # este arquivo

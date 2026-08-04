@@ -52,7 +52,8 @@ coeus/
 │   ├── nodes.py           # etapas como nós: portas de entrada/saída tipadas + params
 │   ├── flows.py           # schema/validação de fluxos (DAG) + catálogo
 │   ├── runner.py          # executa um fluxo nó a nó (estado em data/runs/)
-│   └── cli.py             # `python -m coeus extract|graph|link|article|review|fix|flow|serve`
+│   ├── issue_graph.py     # grafo de dependências (blockedBy) entre issues do GitHub via `gh`
+│   └── cli.py             # `python -m coeus extract|graph|link|article|review|fix|flow|issues|serve`
 ├── flows/                 # catálogo de fluxos embutidos (*.json)
 ├── viz/index.html         # biblioteca (inventário dos documentos)
 ├── viz/graph.html         # grafo 3D (3d-force-graph)
